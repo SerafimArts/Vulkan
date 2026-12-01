@@ -147,11 +147,17 @@ final class VulkanTest extends TestCase
             self::markTestSkipped('There are no physical devices');
         }
 
-        try {
-            $domains = $vk->vkGetPhysicalDeviceCalibrateableTimeDomainsKHR($devices[0]);
-        } catch (CommandFailedException) {
+        $extensions = [];
+
+        foreach ($vk->vkEnumerateDeviceExtensionProperties($devices[0]) as $extension) {
+            $extensions[] = $extension->extensionName;
+        }
+
+        if (!\in_array(VK_KHR_CALIBRATED_TIMESTAMPS_EXTENSION_NAME, $extensions, true)) {
             self::markTestSkipped('The calibrated timestamps are not supported');
         }
+
+        $domains = $vk->vkGetPhysicalDeviceCalibrateableTimeDomainsKHR($devices[0]);
 
         self::assertContains(VkTimeDomainKHR::VK_TIME_DOMAIN_DEVICE_KHR, $domains);
     }
