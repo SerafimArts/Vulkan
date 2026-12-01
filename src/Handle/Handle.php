@@ -88,11 +88,14 @@ abstract readonly class Handle
     }
 
     /**
-     * Destroys the native object after the objects created from it. A handle
-     * lives as long as its children do, except for the end of the process:
-     * the objects are destroyed in the order of creation then.
+     * Tells the handle that a command destroys the native object: the objects
+     * created from it are destroyed and the handle does not destroy the
+     * native object once more.
+     *
+     * @internal this is an internal library method, please do not use it in your code
+     * @psalm-internal Serafim\Vulkan
      */
-    private function destroy(): void
+    final public function markDestroyed(): void
     {
         if ($this->lifetime->isReleased) {
             return;
@@ -103,6 +106,20 @@ abstract readonly class Handle
         foreach (\array_reverse($this->lifetime->getChildren()) as $child) {
             $child->destroy();
         }
+    }
+
+    /**
+     * Destroys the native object after the objects created from it. A handle
+     * lives as long as its children do, except for the end of the process:
+     * the objects are destroyed in the order of creation then.
+     */
+    private function destroy(): void
+    {
+        if ($this->lifetime->isReleased) {
+            return;
+        }
+
+        $this->markDestroyed();
 
         if ($this->release !== null) {
             ($this->release)($this);

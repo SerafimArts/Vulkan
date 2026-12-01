@@ -3005,6 +3005,8 @@ trait DeviceCommands
     ): void {
         $procedure = $this->vkGetInstanceProc('vkDestroyAccelerationStructureKHR', $device);
 
+        $accelerationStructure?->markDestroyed();
+
         $procedure($device->pointer, $accelerationStructure?->pointer, null);
     }
 
@@ -3024,6 +3026,8 @@ trait DeviceCommands
     ): void {
         $procedure = $this->vkGetInstanceProc('vkDestroyAccelerationStructureNV', $device);
 
+        $accelerationStructure?->markDestroyed();
+
         $procedure($device->pointer, $accelerationStructure?->pointer, null);
     }
 
@@ -3038,6 +3042,8 @@ trait DeviceCommands
     public function vkDestroyBuffer(VkDevice $device, ?VkBuffer $buffer = null): void
     {
         $procedure = $this->vkGetInstanceProc('vkDestroyBuffer', $device);
+
+        $buffer?->markDestroyed();
 
         $procedure($device->pointer, $buffer?->pointer, null);
     }
@@ -3058,6 +3064,8 @@ trait DeviceCommands
     {
         $procedure = $this->vkGetInstanceProc('vkDestroyBufferView', $device);
 
+        $bufferView?->markDestroyed();
+
         $procedure($device->pointer, $bufferView?->pointer, null);
     }
 
@@ -3072,6 +3080,8 @@ trait DeviceCommands
     public function vkDestroyCommandPool(VkDevice $device, ?VkCommandPool $commandPool = null): void
     {
         $procedure = $this->vkGetInstanceProc('vkDestroyCommandPool', $device);
+
+        $commandPool?->markDestroyed();
 
         $procedure($device->pointer, $commandPool?->pointer, null);
     }
@@ -3088,6 +3098,8 @@ trait DeviceCommands
     {
         $procedure = $this->vkGetInstanceProc('vkDestroyCuFunctionNVX', $device);
 
+        $function->markDestroyed();
+
         $procedure($device->pointer, $function->pointer, null);
     }
 
@@ -3102,6 +3114,8 @@ trait DeviceCommands
     public function vkDestroyCuModuleNVX(VkDevice $device, VkCuModuleNVX $module): void
     {
         $procedure = $this->vkGetInstanceProc('vkDestroyCuModuleNVX', $device);
+
+        $module->markDestroyed();
 
         $procedure($device->pointer, $module->pointer, null);
     }
@@ -3120,6 +3134,8 @@ trait DeviceCommands
     ): void {
         $procedure = $this->vkGetInstanceProc('vkDestroyDataGraphPipelineSessionARM', $device);
 
+        $session->markDestroyed();
+
         $procedure($device->pointer, $session->pointer, null);
     }
 
@@ -3134,6 +3150,8 @@ trait DeviceCommands
     public function vkDestroyDeferredOperationKHR(VkDevice $device, ?VkDeferredOperationKHR $operation = null): void
     {
         $procedure = $this->vkGetInstanceProc('vkDestroyDeferredOperationKHR', $device);
+
+        $operation?->markDestroyed();
 
         $procedure($device->pointer, $operation?->pointer, null);
     }
@@ -3153,6 +3171,8 @@ trait DeviceCommands
     public function vkDestroyDescriptorPool(VkDevice $device, ?VkDescriptorPool $descriptorPool = null): void
     {
         $procedure = $this->vkGetInstanceProc('vkDestroyDescriptorPool', $device);
+
+        $descriptorPool?->markDestroyed();
 
         $procedure($device->pointer, $descriptorPool?->pointer, null);
     }
@@ -3175,6 +3195,8 @@ trait DeviceCommands
     ): void {
         $procedure = $this->vkGetInstanceProc('vkDestroyDescriptorSetLayout', $device);
 
+        $descriptorSetLayout?->markDestroyed();
+
         $procedure($device->pointer, $descriptorSetLayout?->pointer, null);
     }
 
@@ -3191,6 +3213,8 @@ trait DeviceCommands
         ?VkDescriptorUpdateTemplate $descriptorUpdateTemplate = null,
     ): void {
         $procedure = $this->vkGetInstanceProc('vkDestroyDescriptorUpdateTemplate', $device);
+
+        $descriptorUpdateTemplate?->markDestroyed();
 
         $procedure($device->pointer, $descriptorUpdateTemplate?->pointer, null);
     }
@@ -3224,6 +3248,8 @@ trait DeviceCommands
     {
         $procedure = $this->vkGetInstanceProc('vkDestroyDevice', $device);
 
+        $device?->markDestroyed();
+
         $procedure($device?->pointer, null);
     }
 
@@ -3238,6 +3264,8 @@ trait DeviceCommands
     public function vkDestroyEvent(VkDevice $device, ?VkEvent $event = null): void
     {
         $procedure = $this->vkGetInstanceProc('vkDestroyEvent', $device);
+
+        $event?->markDestroyed();
 
         $procedure($device->pointer, $event?->pointer, null);
     }
@@ -3254,6 +3282,8 @@ trait DeviceCommands
     {
         $procedure = $this->vkGetInstanceProc('vkDestroyExternalComputeQueueNV', $device);
 
+        $externalQueue->markDestroyed();
+
         $procedure($device->pointer, $externalQueue->pointer, null);
     }
 
@@ -3268,6 +3298,8 @@ trait DeviceCommands
     public function vkDestroyFence(VkDevice $device, ?VkFence $fence = null): void
     {
         $procedure = $this->vkGetInstanceProc('vkDestroyFence', $device);
+
+        $fence?->markDestroyed();
 
         $procedure($device->pointer, $fence?->pointer, null);
     }
@@ -3288,6 +3320,8 @@ trait DeviceCommands
     {
         $procedure = $this->vkGetInstanceProc('vkDestroyFramebuffer', $device);
 
+        $framebuffer?->markDestroyed();
+
         $procedure($device->pointer, $framebuffer?->pointer, null);
     }
 
@@ -3302,6 +3336,8 @@ trait DeviceCommands
     public function vkDestroyGpaSessionAMD(VkDevice $device, ?VkGpaSessionAMD $gpaSession = null): void
     {
         $procedure = $this->vkGetInstanceProc('vkDestroyGpaSessionAMD', $device);
+
+        $gpaSession?->markDestroyed();
 
         $procedure($device->pointer, $gpaSession?->pointer, null);
     }
@@ -3318,6 +3354,8 @@ trait DeviceCommands
     {
         $procedure = $this->vkGetInstanceProc('vkDestroyImage', $device);
 
+        $image?->markDestroyed();
+
         $procedure($device->pointer, $image?->pointer, null);
     }
 
@@ -3332,6 +3370,8 @@ trait DeviceCommands
     public function vkDestroyImageView(VkDevice $device, ?VkImageView $imageView = null): void
     {
         $procedure = $this->vkGetInstanceProc('vkDestroyImageView', $device);
+
+        $imageView?->markDestroyed();
 
         $procedure($device->pointer, $imageView?->pointer, null);
     }
@@ -3350,6 +3390,8 @@ trait DeviceCommands
     ): void {
         $procedure = $this->vkGetInstanceProc('vkDestroyIndirectCommandsLayoutEXT', $device);
 
+        $indirectCommandsLayout?->markDestroyed();
+
         $procedure($device->pointer, $indirectCommandsLayout?->pointer, null);
     }
 
@@ -3366,6 +3408,8 @@ trait DeviceCommands
         ?VkIndirectCommandsLayoutNV $indirectCommandsLayout = null,
     ): void {
         $procedure = $this->vkGetInstanceProc('vkDestroyIndirectCommandsLayoutNV', $device);
+
+        $indirectCommandsLayout?->markDestroyed();
 
         $procedure($device->pointer, $indirectCommandsLayout?->pointer, null);
     }
@@ -3384,6 +3428,8 @@ trait DeviceCommands
     ): void {
         $procedure = $this->vkGetInstanceProc('vkDestroyIndirectExecutionSetEXT', $device);
 
+        $indirectExecutionSet?->markDestroyed();
+
         $procedure($device->pointer, $indirectExecutionSet?->pointer, null);
     }
 
@@ -3398,6 +3444,8 @@ trait DeviceCommands
     public function vkDestroyMicromapEXT(VkDevice $device, ?VkMicromapEXT $micromap = null): void
     {
         $procedure = $this->vkGetInstanceProc('vkDestroyMicromapEXT', $device);
+
+        $micromap?->markDestroyed();
 
         $procedure($device->pointer, $micromap?->pointer, null);
     }
@@ -3414,6 +3462,8 @@ trait DeviceCommands
     {
         $procedure = $this->vkGetInstanceProc('vkDestroyOpticalFlowSessionNV', $device);
 
+        $session->markDestroyed();
+
         $procedure($device->pointer, $session->pointer, null);
     }
 
@@ -3428,6 +3478,8 @@ trait DeviceCommands
     public function vkDestroyPipeline(VkDevice $device, ?VkPipeline $pipeline = null): void
     {
         $procedure = $this->vkGetInstanceProc('vkDestroyPipeline', $device);
+
+        $pipeline?->markDestroyed();
 
         $procedure($device->pointer, $pipeline?->pointer, null);
     }
@@ -3444,6 +3496,8 @@ trait DeviceCommands
     {
         $procedure = $this->vkGetInstanceProc('vkDestroyPipelineBinaryKHR', $device);
 
+        $pipelineBinary?->markDestroyed();
+
         $procedure($device->pointer, $pipelineBinary?->pointer, null);
     }
 
@@ -3458,6 +3512,8 @@ trait DeviceCommands
     public function vkDestroyPipelineCache(VkDevice $device, ?VkPipelineCache $pipelineCache = null): void
     {
         $procedure = $this->vkGetInstanceProc('vkDestroyPipelineCache', $device);
+
+        $pipelineCache?->markDestroyed();
 
         $procedure($device->pointer, $pipelineCache?->pointer, null);
     }
@@ -3478,6 +3534,8 @@ trait DeviceCommands
     {
         $procedure = $this->vkGetInstanceProc('vkDestroyPipelineLayout', $device);
 
+        $pipelineLayout?->markDestroyed();
+
         $procedure($device->pointer, $pipelineLayout?->pointer, null);
     }
 
@@ -3492,6 +3550,8 @@ trait DeviceCommands
     public function vkDestroyPrivateDataSlot(VkDevice $device, ?VkPrivateDataSlot $privateDataSlot = null): void
     {
         $procedure = $this->vkGetInstanceProc('vkDestroyPrivateDataSlot', $device);
+
+        $privateDataSlot?->markDestroyed();
 
         $procedure($device->pointer, $privateDataSlot?->pointer, null);
     }
@@ -3523,6 +3583,8 @@ trait DeviceCommands
     {
         $procedure = $this->vkGetInstanceProc('vkDestroyQueryPool', $device);
 
+        $queryPool?->markDestroyed();
+
         $procedure($device->pointer, $queryPool?->pointer, null);
     }
 
@@ -3541,6 +3603,8 @@ trait DeviceCommands
     public function vkDestroyRenderPass(VkDevice $device, ?VkRenderPass $renderPass = null): void
     {
         $procedure = $this->vkGetInstanceProc('vkDestroyRenderPass', $device);
+
+        $renderPass?->markDestroyed();
 
         $procedure($device->pointer, $renderPass?->pointer, null);
     }
@@ -3561,6 +3625,8 @@ trait DeviceCommands
     {
         $procedure = $this->vkGetInstanceProc('vkDestroySampler', $device);
 
+        $sampler?->markDestroyed();
+
         $procedure($device->pointer, $sampler?->pointer, null);
     }
 
@@ -3577,6 +3643,8 @@ trait DeviceCommands
         ?VkSamplerYcbcrConversion $ycbcrConversion = null,
     ): void {
         $procedure = $this->vkGetInstanceProc('vkDestroySamplerYcbcrConversion', $device);
+
+        $ycbcrConversion?->markDestroyed();
 
         $procedure($device->pointer, $ycbcrConversion?->pointer, null);
     }
@@ -3610,6 +3678,8 @@ trait DeviceCommands
     {
         $procedure = $this->vkGetInstanceProc('vkDestroySemaphore', $device);
 
+        $semaphore?->markDestroyed();
+
         $procedure($device->pointer, $semaphore?->pointer, null);
     }
 
@@ -3624,6 +3694,8 @@ trait DeviceCommands
     public function vkDestroyShaderEXT(VkDevice $device, ?VkShaderEXT $shader = null): void
     {
         $procedure = $this->vkGetInstanceProc('vkDestroyShaderEXT', $device);
+
+        $shader?->markDestroyed();
 
         $procedure($device->pointer, $shader?->pointer, null);
     }
@@ -3642,6 +3714,8 @@ trait DeviceCommands
     ): void {
         $procedure = $this->vkGetInstanceProc('vkDestroyShaderInstrumentationARM', $device);
 
+        $instrumentation?->markDestroyed();
+
         $procedure($device->pointer, $instrumentation?->pointer, null);
     }
 
@@ -3656,6 +3730,8 @@ trait DeviceCommands
     public function vkDestroyShaderModule(VkDevice $device, ?VkShaderModule $shaderModule = null): void
     {
         $procedure = $this->vkGetInstanceProc('vkDestroyShaderModule', $device);
+
+        $shaderModule?->markDestroyed();
 
         $procedure($device->pointer, $shaderModule?->pointer, null);
     }
@@ -3672,6 +3748,8 @@ trait DeviceCommands
     {
         $procedure = $this->vkGetInstanceProc('vkDestroySwapchainKHR', $device);
 
+        $swapchain?->markDestroyed();
+
         $procedure($device->pointer, $swapchain?->pointer, null);
     }
 
@@ -3686,6 +3764,8 @@ trait DeviceCommands
     public function vkDestroyTensorARM(VkDevice $device, ?VkTensorARM $tensor = null): void
     {
         $procedure = $this->vkGetInstanceProc('vkDestroyTensorARM', $device);
+
+        $tensor?->markDestroyed();
 
         $procedure($device->pointer, $tensor?->pointer, null);
     }
@@ -3702,6 +3782,8 @@ trait DeviceCommands
     {
         $procedure = $this->vkGetInstanceProc('vkDestroyTensorViewARM', $device);
 
+        $tensorView?->markDestroyed();
+
         $procedure($device->pointer, $tensorView?->pointer, null);
     }
 
@@ -3717,6 +3799,8 @@ trait DeviceCommands
     {
         $procedure = $this->vkGetInstanceProc('vkDestroyValidationCacheEXT', $device);
 
+        $validationCache?->markDestroyed();
+
         $procedure($device->pointer, $validationCache?->pointer, null);
     }
 
@@ -3731,6 +3815,8 @@ trait DeviceCommands
     public function vkDestroyVideoSessionKHR(VkDevice $device, ?VkVideoSessionKHR $videoSession = null): void
     {
         $procedure = $this->vkGetInstanceProc('vkDestroyVideoSessionKHR', $device);
+
+        $videoSession?->markDestroyed();
 
         $procedure($device->pointer, $videoSession?->pointer, null);
     }
@@ -3748,6 +3834,8 @@ trait DeviceCommands
         ?VkVideoSessionParametersKHR $videoSessionParameters = null,
     ): void {
         $procedure = $this->vkGetInstanceProc('vkDestroyVideoSessionParametersKHR', $device);
+
+        $videoSessionParameters?->markDestroyed();
 
         $procedure($device->pointer, $videoSessionParameters?->pointer, null);
     }
@@ -3861,6 +3949,10 @@ trait DeviceCommands
 
         $procedure = $this->vkGetInstanceProc('vkFreeCommandBuffers', $device);
 
+        foreach ($commandBuffers as $released) {
+            $released->markDestroyed();
+        }
+
         $procedure($device->pointer, $commandPool->pointer, \count($commandBuffers), $nativeCommandBuffers);
     }
 
@@ -3891,6 +3983,10 @@ trait DeviceCommands
 
         $procedure = $this->vkGetInstanceProc('vkFreeDescriptorSets', $device);
 
+        foreach ($descriptorSets as $released) {
+            $released->markDestroyed();
+        }
+
         $this->assertSuccess('vkFreeDescriptorSets', $procedure($device->pointer, $descriptorPool->pointer, \count($descriptorSets), $nativeDescriptorSets));
     }
 
@@ -3905,6 +4001,8 @@ trait DeviceCommands
     public function vkFreeMemory(VkDevice $device, ?VkDeviceMemory $memory = null): void
     {
         $procedure = $this->vkGetInstanceProc('vkFreeMemory', $device);
+
+        $memory?->markDestroyed();
 
         $procedure($device->pointer, $memory?->pointer, null);
     }
@@ -8136,6 +8234,8 @@ trait DeviceCommands
         ?VkPerformanceConfigurationINTEL $configuration = null,
     ): void {
         $procedure = $this->vkGetInstanceProc('vkReleasePerformanceConfigurationINTEL', $device);
+
+        $configuration?->markDestroyed();
 
         $this->assertSuccess('vkReleasePerformanceConfigurationINTEL', $procedure($device->pointer, $configuration?->pointer));
     }

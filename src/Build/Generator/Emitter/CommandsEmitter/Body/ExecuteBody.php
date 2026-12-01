@@ -13,6 +13,7 @@ use Serafim\Vulkan\Build\Generator\Analysis\TypeKind;
 use Serafim\Vulkan\Build\Generator\Emitter\CommandsEmitter\Body;
 use Serafim\Vulkan\Build\Generator\Emitter\CommandsEmitter\Calls;
 use Serafim\Vulkan\Build\Generator\Quirks;
+use Serafim\Vulkan\Build\Generator\Registry\Registry;
 use Serafim\Vulkan\Enum\VkResult;
 
 /**
@@ -25,6 +26,7 @@ final readonly class ExecuteBody implements Body
 {
     public function __construct(
         private Calls $calls,
+        private Registry $registry,
     ) {}
 
     public function emit(PhpNamespace $namespace, Method $method, CommandPlan $plan): array
@@ -57,11 +59,50 @@ final readonly class ExecuteBody implements Body
 
         $method->setReturnType('void');
 
+        $call = $this->calls->createCallLines($plan, $this->calls->createArguments($plan));
+
+        \array_splice($call, 2, 0, $this->createReleaseLines($plan));
+
         return [
             ...$this->calls->createPreparationLines($namespace, $plan),
-            ...$this->calls->createCallLines($plan, $this->calls->createArguments($plan)),
+            ...$call,
             ...$this->createRetainLines($plan),
         ];
+    }
+
+    /**
+     * The handles that the command releases are told about it: the objects
+     * created from them are destroyed before the command is called and the
+     * handles do not destroy the native objects once more.
+     *
+     * @return list<string>
+     */
+    private function createReleaseLines(CommandPlan $plan): array
+    {
+        $released = $this->registry->findReleased($plan->command);
+
+        foreach ($plan->parameters as $parameter) {
+            if ($parameter->field !== $released) {
+                continue;
+            }
+
+            if ($parameter->role === ParameterRole::INPUT_ARRAY) {
+                return [
+                    'foreach ($' . $parameter->name . ' as $released) {',
+                    '    $released->markDestroyed();',
+                    '}',
+                    '',
+                ];
+            }
+
+            if ($parameter->field->isOptional) {
+                return ['$' . $parameter->name . '?->markDestroyed();', ''];
+            }
+
+            return ['$' . $parameter->name . '->markDestroyed();', ''];
+        }
+
+        return [];
     }
 
     /**

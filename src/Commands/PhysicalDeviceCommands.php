@@ -2669,6 +2669,8 @@ trait PhysicalDeviceCommands
     {
         $procedure = $this->vkGetInstanceProc('vkReleaseDisplayEXT', $physicalDevice);
 
+        $display->markDestroyed();
+
         $this->assertSuccess('vkReleaseDisplayEXT', $procedure($physicalDevice->pointer, $display->pointer));
     }
 }

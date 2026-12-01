@@ -386,7 +386,7 @@ final readonly class CommandsEmitter
             ),
             CommandKind::QUERY_POINTER => new PointerQueryBody($this->calls),
             CommandKind::ENUMERATE => new EnumerateBody($this->calls, $this->registry, $this->structures),
-            CommandKind::EXECUTE => new ExecuteBody($this->calls),
+            CommandKind::EXECUTE => new ExecuteBody($this->calls, $this->registry),
             CommandKind::QUERY_COUNTED => new CountedBody($this->calls, $this->registry),
         };
     }

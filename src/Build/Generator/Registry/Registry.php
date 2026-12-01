@@ -330,6 +330,41 @@ final readonly class Registry
     }
 
     /**
+     * Returns the parameter of the command with the handles that the command
+     * releases: one handle that the command is the release command of, or
+     * the array of the handles that are freed, {@see null} if the command
+     * releases no handle.
+     */
+    public function findReleased(CommandDefinition $command): ?FieldDefinition
+    {
+        if (!$command->isReleasing()) {
+            return null;
+        }
+
+        $target = null;
+
+        foreach ($command->parameters as $parameter) {
+            if ($parameter->type !== Quirks::ALLOCATOR_TYPE) {
+                $target = $parameter;
+            }
+        }
+
+        if ($target === null || !isset($this->handles[$target->type])) {
+            return null;
+        }
+
+        if ($target->length !== null) {
+            return $target;
+        }
+
+        if ($this->findReleaseCommand($target->type)?->name === $command->name) {
+            return $target;
+        }
+
+        return null;
+    }
+
+    /**
      * Returns the name of the case with the zero value, the default of a
      * member in C.
      */
