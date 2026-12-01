@@ -102,7 +102,25 @@ final readonly class Registry
          * @var array<non-empty-string, true>
          */
         private array $excluded = [],
+        /**
+         * The device extensions by the names of the commands that only the
+         * device extensions provide
+         *
+         * @var array<non-empty-string, list<non-empty-string>>
+         */
+        private array $deviceProviders = [],
     ) {}
+
+    /**
+     * Returns the device extensions that provide the command, an empty list
+     * if a version of Vulkan or an instance extension provides it.
+     *
+     * @return list<non-empty-string>
+     */
+    public function findDeviceExtensions(string $command): array
+    {
+        return $this->deviceProviders[$command] ?? [];
+    }
 
     /**
      * Whether the command or the type belongs to what the library does not

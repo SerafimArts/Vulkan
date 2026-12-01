@@ -24,6 +24,8 @@ final class Locations
 
     public const string COMMANDS_NAMESPACE = 'Serafim\Vulkan\Commands';
 
+    public const string DRIVER_NAMESPACE = 'Serafim\Vulkan\Internal\Driver\NativeDriver';
+
     /**
      * Directories of the generated classes: the files of the Vulkan symbols
      * (the names start with `Vk`) in them are generated.

@@ -9,6 +9,7 @@ use Serafim\Vulkan\Build\Generator\Analysis\StructRole;
 use Serafim\Vulkan\Build\Generator\Analysis\TypeResolver;
 use Serafim\Vulkan\Build\Generator\Emitter\CommandsEmitter;
 use Serafim\Vulkan\Build\Generator\Emitter\CommandsEmitter\Structures;
+use Serafim\Vulkan\Build\Generator\Emitter\CommandTableEmitter;
 use Serafim\Vulkan\Build\Generator\Emitter\ConstantsEmitter;
 use Serafim\Vulkan\Build\Generator\Emitter\EnumEmitter;
 use Serafim\Vulkan\Build\Generator\Emitter\ExtensionEmitter;
@@ -72,6 +73,7 @@ final readonly class CodeGenerator
                 \array_values(\array_unique($filled)),
             ), $meta)->emit($plan->commands),
             new ConstantsEmitter()->emit($registry->getDefines()),
+            new CommandTableEmitter($registry)->emit($plan->commands),
         ];
 
         $structs = new StructEmitter($registry, $types, $contextual, $meta, \array_values(\array_unique($filled)));

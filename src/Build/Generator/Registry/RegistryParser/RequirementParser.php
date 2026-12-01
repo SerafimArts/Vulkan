@@ -107,6 +107,47 @@ final readonly class RequirementParser
         return $excluded;
     }
 
+    /**
+     * Returns the device extensions by the names of the commands that only
+     * the device extensions provide: a command of a version of Vulkan or of
+     * an instance extension is not listed.
+     *
+     * @return array<non-empty-string, list<non-empty-string>>
+     */
+    public function parseDeviceProviders(): array
+    {
+        $providers = [];
+        $unconditional = $this->parseCoreNames();
+
+        foreach ($this->elements->select('//extensions/extension') as $extension) {
+            $name = $this->elements->createNullable($extension->getAttribute('name'));
+
+            if ($name === null || !$this->isVulkan($extension->getAttribute('supported'))) {
+                continue;
+            }
+
+            foreach ($this->elements->select('./require/command', $extension) as $command) {
+                $provided = $this->elements->createNullable($command->getAttribute('name'));
+
+                if ($provided === null) {
+                    continue;
+                }
+
+                if ($extension->getAttribute('type') === 'device') {
+                    $providers[$provided][] = $name;
+                } else {
+                    $unconditional[$provided] = true;
+                }
+            }
+        }
+
+        foreach ($providers as $provided => $extensions) {
+            $providers[$provided] = \array_values(\array_unique($extensions));
+        }
+
+        return \array_diff_key($providers, $unconditional);
+    }
+
     private function isExcludedExtensionName(string $name): bool
     {
         $extension = $this->elements->select('//extensions/extension[@name="' . $name . '"]')[0] ?? null;

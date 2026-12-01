@@ -57,6 +57,7 @@ final readonly class RegistryParser
             declared: $declared,
             defines: new ConstantParser($elements)->parse(),
             excluded: $requirements->parseExcluded(),
+            deviceProviders: $requirements->parseDeviceProviders(),
         );
     }
 

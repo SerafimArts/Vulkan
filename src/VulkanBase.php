@@ -40,14 +40,6 @@ abstract class VulkanBase
     public readonly Allocator $memory;
 
     /**
-     * Pointers to the commands by their names. A pointer belongs to the library
-     * of the object, it is not shared between the objects.
-     *
-     * @var array<non-empty-string, callable>
-     */
-    private array $procedures = [];
-
-    /**
      * Where the pointers to the commands come from
      */
     private DriverInterface $driver;
@@ -149,7 +141,7 @@ abstract class VulkanBase
      */
     public function vkGetInstanceProc(string $command, ?Handle $handle = null): callable
     {
-        return $this->procedures[$command] ??= $this->driver->getProcedure($command, $handle);
+        return $this->driver->getProcedure($command, $handle);
     }
 
     /**
@@ -165,8 +157,6 @@ abstract class VulkanBase
     {
         $self = clone $this;
         $self->driver = new OverrideDriver($this->driver, $command, $procedure);
-
-        unset($self->procedures[$command]);
 
         return $self;
     }

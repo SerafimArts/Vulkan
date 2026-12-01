@@ -136,7 +136,8 @@ final class RuntimeArchitecture
             ->classes(
                 Selector::inNamespace('Serafim\Vulkan\Internal\Driver'),
                 Selector::classname(CommandNotAvailableException::class),
-                Selector::classname(Handle::class),
+                Selector::classname(VkResult::class),
+                Selector::inNamespace('Serafim\Vulkan\Handle'),
             );
     }
 
