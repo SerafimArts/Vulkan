@@ -229,14 +229,13 @@ trait CommandBufferCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdBeginConditionalRendering2EXT`.
+     * Legacy functionality, superseded by {@see self::vkCmdBeginConditionalRendering2EXT()}.
      * Queues: graphics, compute. Render pass: both. Command buffer
      * level: primary, secondary.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdBeginConditionalRenderingEXT.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-buffer-commands
      * @since VK_EXT_conditional_rendering
-     * @deprecated legacy functionality, use {@see self::vkCmdBeginConditionalRendering2EXT()} instead
      *
      * @api
      *
@@ -423,14 +422,13 @@ trait CommandBufferCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdBeginRenderPass2`.
+     * Legacy functionality, superseded by {@see self::vkCmdBeginRenderPass2()}.
      * Queues: graphics. Render pass: outside. Command buffer level:
      * primary.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdBeginRenderPass.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-renderpass2
      * @since 1.0
-     * @deprecated legacy functionality, use {@see self::vkCmdBeginRenderPass2()} instead
      *
      * @api
      *
@@ -456,7 +454,6 @@ trait CommandBufferCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdBeginRenderPass2.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-dynamicrendering
      * @since 1.2
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -480,7 +477,6 @@ trait CommandBufferCommands
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdBeginRenderPass2KHR.html
      * @since VK_KHR_create_renderpass2
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -579,14 +575,13 @@ trait CommandBufferCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdBeginTransformFeedback2EXT`.
+     * Legacy functionality, superseded by {@see self::vkCmdBeginTransformFeedback2EXT()}.
      * Queues: graphics. Render pass: inside. Command buffer level:
      * primary, secondary.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdBeginTransformFeedbackEXT.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-buffer-commands
      * @since VK_EXT_transform_feedback
-     * @deprecated legacy functionality, use {@see self::vkCmdBeginTransformFeedback2EXT()} instead
      *
      * @api
      *
@@ -647,7 +642,6 @@ trait CommandBufferCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdBindDescriptorBufferEmbeddedSamplers2EXT.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-descriptor-sets
      * @since VK_KHR_maintenance6
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -672,7 +666,6 @@ trait CommandBufferCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdBindDescriptorBufferEmbeddedSamplersEXT.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-descriptor-sets
      * @since VK_EXT_descriptor_buffer
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -699,7 +692,6 @@ trait CommandBufferCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdBindDescriptorBuffersEXT.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-descriptor-sets
      * @since VK_EXT_descriptor_buffer
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -727,7 +719,6 @@ trait CommandBufferCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdBindDescriptorSets.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-descriptor-sets
      * @since 1.0
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -768,7 +759,6 @@ trait CommandBufferCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdBindDescriptorSets2.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-descriptor-sets
      * @since 1.4
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -790,7 +780,6 @@ trait CommandBufferCommands
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdBindDescriptorSets2KHR.html
      * @since VK_KHR_maintenance6
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -826,14 +815,13 @@ trait CommandBufferCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdBindIndexBuffer3KHR`.
+     * Legacy functionality, superseded by {@see self::vkCmdBindIndexBuffer3KHR()}.
      * Queues: graphics. Render pass: both. Command buffer level:
      * primary, secondary.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdBindIndexBuffer2.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-buffer-commands
      * @since 1.4
-     * @deprecated legacy functionality, use {@see self::vkCmdBindIndexBuffer3KHR()} instead
      *
      * @api
      *
@@ -856,7 +844,6 @@ trait CommandBufferCommands
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdBindIndexBuffer2KHR.html
      * @since VK_KHR_maintenance5
-     * @deprecated legacy functionality, use {@see self::vkCmdBindIndexBuffer3KHR()} instead
      *
      * @api
      *
@@ -1102,14 +1089,13 @@ trait CommandBufferCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdBindTransformFeedbackBuffers2EXT`.
+     * Legacy functionality, superseded by {@see self::vkCmdBindTransformFeedbackBuffers2EXT()}.
      * Queues: graphics. Render pass: both. Command buffer level:
      * primary, secondary.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdBindTransformFeedbackBuffersEXT.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-buffer-commands
      * @since VK_EXT_transform_feedback
-     * @deprecated legacy functionality, use {@see self::vkCmdBindTransformFeedbackBuffers2EXT()} instead
      *
      * @api
      *
@@ -1239,7 +1225,6 @@ trait CommandBufferCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdBindVertexBuffers2EXT.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-buffer-commands
      * @since VK_EXT_extended_dynamic_state, VK_EXT_shader_object
-     * @deprecated legacy functionality, use {@see self::vkCmdBindVertexBuffers3KHR()} instead
      *
      * @api
      *
@@ -1778,14 +1763,13 @@ trait CommandBufferCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdCopyMemoryKHR`.
+     * Legacy functionality, superseded by {@see self::vkCmdCopyMemoryKHR()}.
      * Queues: transfer, graphics, compute. Render pass: outside.
      * Command buffer level: primary, secondary.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdCopyBuffer2.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-buffer-commands
      * @since 1.3
-     * @deprecated legacy functionality, use {@see self::vkCmdCopyMemoryKHR()} instead
      *
      * @api
      *
@@ -1805,7 +1789,6 @@ trait CommandBufferCommands
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdCopyBuffer2KHR.html
      * @since VK_KHR_copy_commands2
-     * @deprecated legacy functionality, use {@see self::vkCmdCopyMemoryKHR()} instead
      *
      * @api
      *
@@ -1847,14 +1830,13 @@ trait CommandBufferCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdCopyMemoryToImageKHR`.
+     * Legacy functionality, superseded by {@see self::vkCmdCopyMemoryToImageKHR()}.
      * Queues: transfer, graphics, compute. Render pass: outside.
      * Command buffer level: primary, secondary.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdCopyBufferToImage2.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-buffer-commands
      * @since 1.3
-     * @deprecated legacy functionality, use {@see self::vkCmdCopyMemoryToImageKHR()} instead
      *
      * @api
      *
@@ -1876,7 +1858,6 @@ trait CommandBufferCommands
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdCopyBufferToImage2KHR.html
      * @since VK_KHR_copy_commands2
-     * @deprecated legacy functionality, use {@see self::vkCmdCopyMemoryToImageKHR()} instead
      *
      * @api
      *
@@ -2004,14 +1985,13 @@ trait CommandBufferCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdCopyImageToMemoryKHR`.
+     * Legacy functionality, superseded by {@see self::vkCmdCopyImageToMemoryKHR()}.
      * Queues: transfer, graphics, compute. Render pass: outside.
      * Command buffer level: primary, secondary.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdCopyImageToBuffer2.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-buffer-commands
      * @since 1.3
-     * @deprecated legacy functionality, use {@see self::vkCmdCopyImageToMemoryKHR()} instead
      *
      * @api
      *
@@ -2033,7 +2013,6 @@ trait CommandBufferCommands
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdCopyImageToBuffer2KHR.html
      * @since VK_KHR_copy_commands2
-     * @deprecated legacy functionality, use {@see self::vkCmdCopyImageToMemoryKHR()} instead
      *
      * @api
      *
@@ -2300,14 +2279,13 @@ trait CommandBufferCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdCopyQueryPoolResultsToMemoryKHR`.
+     * Legacy functionality, superseded by {@see self::vkCmdCopyQueryPoolResultsToMemoryKHR()}.
      * Queues: graphics, compute. Render pass: outside. Command buffer
      * level: primary, secondary.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdCopyQueryPoolResults.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-buffer-commands
      * @since 1.0
-     * @deprecated legacy functionality, use {@see self::vkCmdCopyQueryPoolResultsToMemoryKHR()} instead
      *
      * @api
      *
@@ -2699,14 +2677,13 @@ trait CommandBufferCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdDispatchIndirect2KHR`.
+     * Legacy functionality, superseded by {@see self::vkCmdDispatchIndirect2KHR()}.
      * Queues: compute. Render pass: both. Command buffer level:
      * primary, secondary.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdDispatchIndirect.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-buffer-commands
      * @since 1.0
-     * @deprecated legacy functionality, use {@see self::vkCmdDispatchIndirect2KHR()} instead
      *
      * @api
      *
@@ -2867,14 +2844,13 @@ trait CommandBufferCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdDrawIndexedIndirect2KHR`.
+     * Legacy functionality, superseded by {@see self::vkCmdDrawIndexedIndirect2KHR()}.
      * Queues: graphics. Render pass: inside. Command buffer level:
      * primary, secondary.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdDrawIndexedIndirect.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-buffer-commands
      * @since 1.0
-     * @deprecated legacy functionality, use {@see self::vkCmdDrawIndexedIndirect2KHR()} instead
      *
      * @api
      *
@@ -2916,14 +2892,13 @@ trait CommandBufferCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdDrawIndexedIndirectCount2KHR`.
+     * Legacy functionality, superseded by {@see self::vkCmdDrawIndexedIndirectCount2KHR()}.
      * Queues: graphics. Render pass: inside. Command buffer level:
      * primary, secondary.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdDrawIndexedIndirectCount.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-buffer-commands
      * @since 1.2
-     * @deprecated legacy functionality, use {@see self::vkCmdDrawIndexedIndirectCount2KHR()} instead
      *
      * @api
      *
@@ -2951,7 +2926,6 @@ trait CommandBufferCommands
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdDrawIndexedIndirectCountKHR.html
      * @since VK_KHR_draw_indirect_count
-     * @deprecated legacy functionality, use {@see self::vkCmdDrawIndexedIndirectCount2KHR()} instead
      *
      * @api
      *
@@ -2977,7 +2951,6 @@ trait CommandBufferCommands
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdDrawIndexedIndirectCountAMD.html
      * @since VK_AMD_draw_indirect_count
-     * @deprecated legacy functionality, use {@see self::vkCmdDrawIndexedIndirectCount2KHR()} instead
      *
      * @api
      *
@@ -3021,14 +2994,13 @@ trait CommandBufferCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdDrawIndirect2KHR`.
+     * Legacy functionality, superseded by {@see self::vkCmdDrawIndirect2KHR()}.
      * Queues: graphics. Render pass: inside. Command buffer level:
      * primary, secondary.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdDrawIndirect.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-buffer-commands
      * @since 1.0
-     * @deprecated legacy functionality, use {@see self::vkCmdDrawIndirect2KHR()} instead
      *
      * @api
      *
@@ -3101,14 +3073,13 @@ trait CommandBufferCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdDrawIndirectByteCount2EXT`.
+     * Legacy functionality, superseded by {@see self::vkCmdDrawIndirectByteCount2EXT()}.
      * Queues: graphics. Render pass: inside. Command buffer level:
      * primary, secondary.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdDrawIndirectByteCountEXT.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-buffer-commands
      * @since VK_EXT_transform_feedback
-     * @deprecated legacy functionality, use {@see self::vkCmdDrawIndirectByteCount2EXT()} instead
      *
      * @api
      *
@@ -3134,14 +3105,13 @@ trait CommandBufferCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdDrawIndirectCount2KHR`.
+     * Legacy functionality, superseded by {@see self::vkCmdDrawIndirectCount2KHR()}.
      * Queues: graphics. Render pass: inside. Command buffer level:
      * primary, secondary.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdDrawIndirectCount.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-buffer-commands
      * @since 1.2
-     * @deprecated legacy functionality, use {@see self::vkCmdDrawIndirectCount2KHR()} instead
      *
      * @api
      *
@@ -3169,7 +3139,6 @@ trait CommandBufferCommands
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdDrawIndirectCountKHR.html
      * @since VK_KHR_draw_indirect_count
-     * @deprecated legacy functionality, use {@see self::vkCmdDrawIndirectCount2KHR()} instead
      *
      * @api
      *
@@ -3195,7 +3164,6 @@ trait CommandBufferCommands
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdDrawIndirectCountAMD.html
      * @since VK_AMD_draw_indirect_count
-     * @deprecated legacy functionality, use {@see self::vkCmdDrawIndirectCount2KHR()} instead
      *
      * @api
      *
@@ -3307,14 +3275,13 @@ trait CommandBufferCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdDrawMeshTasksIndirectCount2EXT`.
+     * Legacy functionality, superseded by {@see self::vkCmdDrawMeshTasksIndirectCount2EXT()}.
      * Queues: graphics. Render pass: inside. Command buffer level:
      * primary, secondary.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdDrawMeshTasksIndirectCountEXT.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-buffer-commands
      * @since VK_EXT_mesh_shader
-     * @deprecated legacy functionality, use {@see self::vkCmdDrawMeshTasksIndirectCount2EXT()} instead
      *
      * @api
      *
@@ -3366,14 +3333,13 @@ trait CommandBufferCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdDrawMeshTasksIndirect2EXT`.
+     * Legacy functionality, superseded by {@see self::vkCmdDrawMeshTasksIndirect2EXT()}.
      * Queues: graphics. Render pass: inside. Command buffer level:
      * primary, secondary.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdDrawMeshTasksIndirectEXT.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-buffer-commands
      * @since VK_EXT_mesh_shader
-     * @deprecated legacy functionality, use {@see self::vkCmdDrawMeshTasksIndirect2EXT()} instead
      *
      * @api
      *
@@ -3681,14 +3647,13 @@ trait CommandBufferCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdEndRenderPass2`.
+     * Legacy functionality, superseded by {@see self::vkCmdEndRenderPass2()}.
      * Queues: graphics. Render pass: inside. Command buffer level:
      * primary.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdEndRenderPass.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-renderpass2
      * @since 1.0
-     * @deprecated legacy functionality, use {@see self::vkCmdEndRenderPass2()} instead
      *
      * @api
      *
@@ -3709,7 +3674,6 @@ trait CommandBufferCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdEndRenderPass2.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-dynamicrendering
      * @since 1.2
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -3729,7 +3693,6 @@ trait CommandBufferCommands
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdEndRenderPass2KHR.html
      * @since VK_KHR_create_renderpass2
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -3860,14 +3823,13 @@ trait CommandBufferCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdEndTransformFeedback2EXT`.
+     * Legacy functionality, superseded by {@see self::vkCmdEndTransformFeedback2EXT()}.
      * Queues: graphics. Render pass: inside. Command buffer level:
      * primary, secondary.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdEndTransformFeedbackEXT.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-buffer-commands
      * @since VK_EXT_transform_feedback
-     * @deprecated legacy functionality, use {@see self::vkCmdEndTransformFeedback2EXT()} instead
      *
      * @api
      *
@@ -3992,14 +3954,13 @@ trait CommandBufferCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdFillMemoryKHR`.
+     * Legacy functionality, superseded by {@see self::vkCmdFillMemoryKHR()}.
      * Queues: transfer, graphics, compute. Render pass: outside.
      * Command buffer level: primary, secondary.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdFillBuffer.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-buffer-commands
      * @since 1.0
-     * @deprecated legacy functionality, use {@see self::vkCmdFillMemoryKHR()} instead
      *
      * @api
      *
@@ -4070,14 +4031,13 @@ trait CommandBufferCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdNextSubpass2`.
+     * Legacy functionality, superseded by {@see self::vkCmdNextSubpass2()}.
      * Queues: graphics. Render pass: inside. Command buffer level:
      * primary.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdNextSubpass.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-renderpass2
      * @since 1.0
-     * @deprecated legacy functionality, use {@see self::vkCmdNextSubpass2()} instead
      *
      * @api
      *
@@ -4098,7 +4058,6 @@ trait CommandBufferCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdNextSubpass2.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-dynamicrendering
      * @since 1.2
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -4122,7 +4081,6 @@ trait CommandBufferCommands
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdNextSubpass2KHR.html
      * @since VK_KHR_create_renderpass2
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -4160,7 +4118,7 @@ trait CommandBufferCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdPipelineBarrier2`.
+     * Legacy functionality, superseded by {@see self::vkCmdPipelineBarrier2()}.
      * Queues: transfer, graphics, compute, video_decode_khr,
      * video_encode_khr. Render pass: both. Command buffer level:
      * primary, secondary.
@@ -4168,7 +4126,6 @@ trait CommandBufferCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdPipelineBarrier.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#deprecation-sync2
      * @since 1.0
-     * @deprecated legacy functionality, use {@see self::vkCmdPipelineBarrier2()} instead
      *
      * @api
      *
@@ -4299,7 +4256,6 @@ trait CommandBufferCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdPushConstants.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-descriptor-sets
      * @since 1.0
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -4330,7 +4286,6 @@ trait CommandBufferCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdPushConstants2.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-descriptor-sets
      * @since 1.4
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -4350,7 +4305,6 @@ trait CommandBufferCommands
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdPushConstants2KHR.html
      * @since VK_KHR_maintenance6
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -4565,14 +4519,13 @@ trait CommandBufferCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdResetEvent2`.
+     * Legacy functionality, superseded by {@see self::vkCmdResetEvent2()}.
      * Queues: graphics, compute, video_decode_khr, video_encode_khr.
      * Render pass: outside. Command buffer level: primary, secondary.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdResetEvent.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#deprecation-sync2
      * @since 1.0
-     * @deprecated legacy functionality, use {@see self::vkCmdResetEvent2()} instead
      *
      * @api
      *
@@ -5510,7 +5463,6 @@ trait CommandBufferCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdSetDescriptorBufferOffsets2EXT.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-descriptor-sets
      * @since VK_KHR_maintenance6
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -5535,7 +5487,6 @@ trait CommandBufferCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdSetDescriptorBufferOffsetsEXT.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-descriptor-sets
      * @since VK_EXT_descriptor_buffer
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -5697,14 +5648,13 @@ trait CommandBufferCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdSetEvent2`.
+     * Legacy functionality, superseded by {@see self::vkCmdSetEvent2()}.
      * Queues: graphics, compute, video_decode_khr, video_encode_khr.
      * Render pass: outside. Command buffer level: primary, secondary.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdSetEvent.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#deprecation-sync2
      * @since 1.0
-     * @deprecated legacy functionality, use {@see self::vkCmdSetEvent2()} instead
      *
      * @api
      *
@@ -7178,14 +7128,13 @@ trait CommandBufferCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdUpdateMemoryKHR`.
+     * Legacy functionality, superseded by {@see self::vkCmdUpdateMemoryKHR()}.
      * Queues: transfer, graphics, compute. Render pass: outside.
      * Command buffer level: primary, secondary.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdUpdateBuffer.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-buffer-commands
      * @since 1.0
-     * @deprecated legacy functionality, use {@see self::vkCmdUpdateMemoryKHR()} instead
      *
      * @api
      *
@@ -7253,14 +7202,13 @@ trait CommandBufferCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdWaitEvents2`.
+     * Legacy functionality, superseded by {@see self::vkCmdWaitEvents2()}.
      * Queues: graphics, compute, video_decode_khr, video_encode_khr.
      * Render pass: both. Command buffer level: primary, secondary.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdWaitEvents.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#deprecation-sync2
      * @since 1.0
-     * @deprecated legacy functionality, use {@see self::vkCmdWaitEvents2()} instead
      *
      * @api
      *
@@ -7421,14 +7369,13 @@ trait CommandBufferCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdWriteMarkerToMemoryAMD`.
+     * Legacy functionality, superseded by {@see self::vkCmdWriteMarkerToMemoryAMD()}.
      * Queues: transfer, graphics, compute. Render pass: both. Command
      * buffer level: primary, secondary.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdWriteBufferMarker2AMD.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-buffer-commands
      * @since VK_AMD_buffer_marker
-     * @deprecated legacy functionality, use {@see self::vkCmdWriteMarkerToMemoryAMD()} instead
      *
      * @api
      *
@@ -7527,7 +7474,7 @@ trait CommandBufferCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdWriteTimestamp2`.
+     * Legacy functionality, superseded by {@see self::vkCmdWriteTimestamp2()}.
      * Queues: transfer, graphics, compute, video_decode_khr,
      * video_encode_khr, optical_flow_nv. Render pass: both. Command
      * buffer level: primary, secondary.
@@ -7535,7 +7482,6 @@ trait CommandBufferCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdWriteTimestamp.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#deprecation-sync2
      * @since 1.0
-     * @deprecated legacy functionality, use {@see self::vkCmdWriteTimestamp2()} instead
      *
      * @api
      *

@@ -11,6 +11,7 @@ use PHPat\Test\PHPat;
 use Serafim\Vulkan\Enum\VkResult;
 use Serafim\Vulkan\Exception\CommandFailedException;
 use Serafim\Vulkan\Exception\CommandNotAvailableException;
+use Serafim\Vulkan\Exception\HandleDestroyedException;
 use Serafim\Vulkan\Handle\Handle;
 use Serafim\Vulkan\Internal\DoubleCall;
 use Serafim\Vulkan\Internal\Memory\Allocator;
@@ -120,6 +121,7 @@ final class RuntimeArchitecture
                 Selector::inNamespace('Serafim\Vulkan\Loader\Exception'),
                 Selector::classname(CommandFailedException::class),
                 Selector::classname(CommandNotAvailableException::class),
+                Selector::classname(HandleDestroyedException::class),
                 Selector::classname(VkResult::class),
                 Selector::classname(Handle::class),
                 Selector::classname(Allocator::class),
@@ -136,6 +138,7 @@ final class RuntimeArchitecture
             ->classes(
                 Selector::inNamespace('Serafim\Vulkan\Internal\Driver'),
                 Selector::classname(CommandNotAvailableException::class),
+                Selector::classname(HandleDestroyedException::class),
                 Selector::classname(VkResult::class),
                 Selector::inNamespace('Serafim\Vulkan\Handle'),
             );

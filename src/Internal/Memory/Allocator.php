@@ -71,6 +71,18 @@ final class Allocator
     }
 
     /**
+     * Returns the `void*` pointer that the native variable holds. The pointer
+     * does not depend on the variable.
+     */
+    public function toPointer(CData $variable): CData
+    {
+        /** @var int $address */
+        $address = $this->ffi->cast('intptr_t*', \FFI::addr($variable))[0];
+
+        return $this->ffi->cast('void*', $address);
+    }
+
+    /**
      * Returns the function pointer of the C type that calls the closure.
      *
      * @param non-empty-string $type C type of the function pointer

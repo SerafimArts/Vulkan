@@ -32,7 +32,7 @@ final class VkDebugReportCallbackCreateInfoEXT implements InputStructureInterfac
         /**
          * Function pointer of a callback function
          *
-         * @var \Closure(int, int, int, int, int, CData|null, CData|null, CData|null): (bool|int)
+         * @var \Closure(int, int, int, int, int, string|null, string|null, CData|null): (bool|int)
          */
         public \Closure $pfnCallback,
         /**

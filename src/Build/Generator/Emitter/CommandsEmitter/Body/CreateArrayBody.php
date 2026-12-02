@@ -47,7 +47,7 @@ final readonly class CreateArrayBody implements Body
         $method->addComment('');
         $method->addComment('@return list<' . $class . '>');
 
-        [$prepare, $factory] = $this->handles->create($plan, $output, $class, $parent, '$element');
+        [$prepare, $factory] = $this->handles->create($namespace, $plan, $output, $class, $parent, '$element');
 
         return [
             ...$this->calls->createPreparationLines($namespace, $plan),

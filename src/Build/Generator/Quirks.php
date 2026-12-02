@@ -97,6 +97,45 @@ final readonly class Quirks
     ];
 
     /**
+     * The handles whose children Vulkan may still use when they are
+     * destroyed: the command that waits for Vulkan by the type of the handle.
+     */
+    private const array SETTLING_COMMANDS = [
+        'VkDevice' => 'vkDeviceWaitIdle',
+    ];
+
+    /**
+     * The members of the structures a handle is created from that the native
+     * object does not refer to after the command: the handle does not keep
+     * them alive.
+     */
+    private const array UNRETAINED_MEMBERS = [
+        'VkSwapchainCreateInfoKHR' => ['oldSwapchain'],
+    ];
+
+    /**
+     * The handles that can be freed only when their pool allows it: the
+     * structure the pool is created from, its member with the flags, the type
+     * of the bits and the bit that allows it.
+     */
+    private const array FREE_CONDITIONS = [
+        'VkDescriptorSet' => [
+            'VkDescriptorPoolCreateInfo',
+            'flags',
+            'VkDescriptorPoolCreateFlagBits',
+            'VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT',
+        ],
+    ];
+
+    /**
+     * The commands that destroy the objects created from a handle and leave
+     * the handle itself: the parameter with the handle.
+     */
+    private const array RESETTING_COMMANDS = [
+        'vkResetDescriptorPool' => 'descriptorPool',
+    ];
+
+    /**
      * The extensions of video are not covered either.
      */
     private const string EXCLUDED_EXTENSIONS = '/^VK_[A-Z]+_video_/';
@@ -173,6 +212,52 @@ final readonly class Quirks
     public static function findWriting(string $command): ?array
     {
         return self::WRITING_COMMANDS[$command] ?? null;
+    }
+
+    /**
+     * Returns the name of the command that waits until Vulkan does not use
+     * the objects created from a handle of the type, {@see null} if they can
+     * be destroyed at once.
+     *
+     * @return non-empty-string|null
+     */
+    public static function findSettling(string $handle): ?string
+    {
+        return self::SETTLING_COMMANDS[$handle] ?? null;
+    }
+
+    /**
+     * Returns the members of the structure that a handle created from it
+     * does not keep alive.
+     *
+     * @return list<non-empty-string>
+     */
+    public static function getUnretainedMembers(string $struct): array
+    {
+        return self::UNRETAINED_MEMBERS[$struct] ?? [];
+    }
+
+    /**
+     * Returns what allows to free a handle of the type: the structure its
+     * pool is created from, the member with the flags, the type of the bits
+     * and the bit. It is {@see null} if the handle can always be freed.
+     *
+     * @return array{non-empty-string, non-empty-string, non-empty-string, non-empty-string}|null
+     */
+    public static function findFreeCondition(string $handle): ?array
+    {
+        return self::FREE_CONDITIONS[$handle] ?? null;
+    }
+
+    /**
+     * Returns the name of the parameter with the handle whose children the
+     * command destroys, {@see null} if the command destroys none.
+     *
+     * @return non-empty-string|null
+     */
+    public static function findResetting(string $command): ?string
+    {
+        return self::RESETTING_COMMANDS[$command] ?? null;
     }
 
     /**

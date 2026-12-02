@@ -26,4 +26,21 @@ final class AllocatorTest extends TestCase
         self::assertSame(1.5, $memory->ffi->cast('float*', $pointers[0])[0]);
         self::assertSame(7, $memory->ffi->cast('int*', $pointers[1])[0]);
     }
+
+    public function testPointerOfTheVariableDoesNotDependOnTheVariable(): void
+    {
+        $memory = self::loadVulkan()->memory;
+
+        $text = $memory->newString('mapped');
+        $variable = $memory->new('void*');
+
+        \FFI::addr($variable)[0] = $memory->ffi->cast('void*', \FFI::addr($text));
+
+        $pointer = $memory->toPointer($variable);
+        $bytes = $memory->ffi->cast('char*', $pointer);
+
+        unset($variable, $pointer);
+
+        self::assertSame('mapped', \FFI::string($bytes));
+    }
 }

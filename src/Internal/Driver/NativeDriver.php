@@ -7,6 +7,7 @@ namespace Serafim\Vulkan\Internal\Driver;
 use FFI\CData;
 use Serafim\Vulkan\Enum\VkResult;
 use Serafim\Vulkan\Exception\CommandNotAvailableException;
+use Serafim\Vulkan\Exception\HandleDestroyedException;
 use Serafim\Vulkan\Handle\Handle;
 use Serafim\Vulkan\Handle\VkDevice;
 use Serafim\Vulkan\Handle\VkInstance;
@@ -66,6 +67,10 @@ final class NativeDriver implements DriverInterface
             return $this->globals[$command] ??= $this->getNativeProcedure($command, null);
         }
 
+        if ($handle->isDestroyed()) {
+            throw HandleDestroyedException::becauseHandleDestroyed($command, $handle::class);
+        }
+
         $scope = $handle;
 
         while (!$scope instanceof VkDevice && !$scope instanceof VkPhysicalDevice && $scope->parent !== null) {
@@ -74,16 +79,12 @@ final class NativeDriver implements DriverInterface
 
         $procedures = $this->procedures[$scope] ?? [];
 
-        if (isset($procedures[$command])) {
-            return $procedures[$command];
+        if (!isset($procedures[$command])) {
+            $procedures[$command] = $this->getNativeProcedure($command, $scope);
+            $this->procedures[$scope] = $procedures;
         }
 
-        $procedures = $this->procedures[$scope] ?? [];
-        $procedures[$command] = $procedure = $this->getNativeProcedure($command, $scope);
-
-        $this->procedures[$scope] = $procedures;
-
-        return $procedure;
+        return $procedures[$command];
     }
 
     /**

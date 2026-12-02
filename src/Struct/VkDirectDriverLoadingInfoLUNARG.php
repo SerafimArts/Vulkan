@@ -25,7 +25,7 @@ final class VkDirectDriverLoadingInfoLUNARG implements InputStructureInterface
     public const int STRUCTURE_TYPE = VkStructureType::VK_STRUCTURE_TYPE_DIRECT_DRIVER_LOADING_INFO_LUNARG->value;
 
     public function __construct(
-        /** @var \Closure(CData, CData|null): CData */
+        /** @var \Closure(CData, string|null): CData */
         public \Closure $pfnGetInstanceProcAddr,
         /** @var int<0, 4294967295> */
         public int $flags = 0,

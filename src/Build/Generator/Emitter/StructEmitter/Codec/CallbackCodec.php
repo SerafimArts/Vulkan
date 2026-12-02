@@ -6,6 +6,7 @@ namespace Serafim\Vulkan\Build\Generator\Emitter\StructEmitter\Codec;
 
 use Serafim\Vulkan\Build\Generator\Analysis\TypeKind;
 use Serafim\Vulkan\Build\Generator\Analysis\TypeResolver;
+use Serafim\Vulkan\Build\Generator\Registry\FieldDefinition;
 
 /**
  * The function that Vulkan calls: a closure of the user.
@@ -30,7 +31,7 @@ final readonly class CallbackCodec extends AbstractPropertyCodec
 
     /**
      * Returns the signature of the function Vulkan calls: the pointers are
-     * given as they are.
+     * given as they are, a `const char*` string is a string of PHP.
      */
     public function createDocType(PropertyContext $context): ?string
     {
@@ -43,7 +44,7 @@ final readonly class CallbackCodec extends AbstractPropertyCodec
         $parameters = [];
 
         foreach ($pointer->parameters as $parameter) {
-            $parameters[] = $this->createValueType($parameter->type, $parameter->pointerDepth);
+            $parameters[] = $this->createParameterType($parameter);
         }
 
         $return = 'void';
@@ -57,6 +58,17 @@ final readonly class CallbackCodec extends AbstractPropertyCodec
         }
 
         return '\Closure(' . \implode(', ', $parameters) . '): ' . $return;
+    }
+
+    private function createParameterType(FieldDefinition $parameter): string
+    {
+        $isString = $parameter->type === 'char' && $parameter->pointerDepth === 1 && $parameter->isConst;
+
+        if ($isString) {
+            return 'string|null';
+        }
+
+        return $this->createValueType($parameter->type, $parameter->pointerDepth);
     }
 
     private function createValueType(string $type, int $pointerDepth): string

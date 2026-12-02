@@ -327,19 +327,47 @@ final readonly class Registry
     public function findReleaseCommand(string $handle): ?CommandDefinition
     {
         foreach ($this->commands as $command) {
-            if (!$command->isReleasing()) {
-                continue;
-            }
-
-            $target = null;
-
-            foreach ($command->parameters as $parameter) {
-                if ($parameter->type !== Quirks::ALLOCATOR_TYPE) {
-                    $target = $parameter;
-                }
-            }
+            $target = $this->findReleaseTarget($command);
 
             if ($target?->type === $handle && $target->pointerDepth === 0 && $target->length === null) {
+                return $command;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Returns the last argument besides the allocator of a command that
+     * releases objects.
+     */
+    private function findReleaseTarget(CommandDefinition $command): ?FieldDefinition
+    {
+        $target = null;
+
+        if (!$command->isReleasing()) {
+            return null;
+        }
+
+        foreach ($command->parameters as $parameter) {
+            if ($parameter->type !== Quirks::ALLOCATOR_TYPE) {
+                $target = $parameter;
+            }
+        }
+
+        return $target;
+    }
+
+    /**
+     * Returns the command that frees the handles of a pool: the one whose
+     * last argument is the array of the handles.
+     */
+    public function findFreeCommand(string $handle): ?CommandDefinition
+    {
+        foreach ($this->commands as $command) {
+            $target = $this->findReleaseTarget($command);
+
+            if ($target?->type === $handle && $target->length !== null) {
                 return $command;
             }
         }
@@ -355,17 +383,7 @@ final readonly class Registry
      */
     public function findReleased(CommandDefinition $command): ?FieldDefinition
     {
-        if (!$command->isReleasing()) {
-            return null;
-        }
-
-        $target = null;
-
-        foreach ($command->parameters as $parameter) {
-            if ($parameter->type !== Quirks::ALLOCATOR_TYPE) {
-                $target = $parameter;
-            }
-        }
+        $target = $this->findReleaseTarget($command);
 
         if ($target === null || !isset($this->handles[$target->type])) {
             return null;

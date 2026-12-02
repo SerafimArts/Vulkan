@@ -419,6 +419,10 @@ trait InstanceCommands
         VkInstance $instance,
         ?VkDebugReportCallbackEXT $callback = null,
     ): void {
+        if ($callback?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyDebugReportCallbackEXT', $instance);
 
         $callback?->markDestroyed();
@@ -438,6 +442,10 @@ trait InstanceCommands
         VkInstance $instance,
         ?VkDebugUtilsMessengerEXT $messenger = null,
     ): void {
+        if ($messenger?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyDebugUtilsMessengerEXT', $instance);
 
         $messenger?->markDestroyed();
@@ -455,6 +463,10 @@ trait InstanceCommands
      */
     public function vkDestroyInstance(?VkInstance $instance = null): void
     {
+        if ($instance?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyInstance', $instance);
 
         $instance?->markDestroyed();
@@ -472,6 +484,10 @@ trait InstanceCommands
      */
     public function vkDestroySurfaceKHR(VkInstance $instance, ?VkSurfaceKHR $surface = null): void
     {
+        if ($surface?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroySurfaceKHR', $instance);
 
         $surface?->markDestroyed();

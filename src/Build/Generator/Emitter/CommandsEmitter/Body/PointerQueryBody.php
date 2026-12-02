@@ -42,7 +42,7 @@ final readonly class PointerQueryBody implements Body
             '',
             ...$this->calls->createCallLines($plan, $this->calls->createArguments($plan)),
             '',
-            $this->calls->createReturnLine($plan, $native),
+            $this->calls->createReturnLine($plan, '$this->memory->toPointer(' . $native . ')'),
         ];
     }
 }

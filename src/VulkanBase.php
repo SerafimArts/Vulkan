@@ -8,6 +8,7 @@ use FFI\CData;
 use Serafim\Vulkan\Enum\VkResult;
 use Serafim\Vulkan\Exception\CommandFailedException;
 use Serafim\Vulkan\Exception\CommandNotAvailableException;
+use Serafim\Vulkan\Exception\HandleDestroyedException;
 use Serafim\Vulkan\Handle\Handle;
 use Serafim\Vulkan\Internal\Driver\DriverInterface;
 use Serafim\Vulkan\Internal\Driver\NativeDriver;
@@ -138,6 +139,8 @@ abstract class VulkanBase
      *
      * @throws CommandNotAvailableException in case of the command is not
      *         supported
+     * @throws HandleDestroyedException in case of the object of the handle is
+     *         destroyed
      */
     public function vkGetInstanceProc(string $command, ?Handle $handle = null): callable
     {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Serafim\Vulkan\Internal\Driver;
 
 use Serafim\Vulkan\Exception\CommandNotAvailableException;
+use Serafim\Vulkan\Exception\HandleDestroyedException;
 use Serafim\Vulkan\Handle\Handle;
 
 /**
@@ -24,6 +25,8 @@ interface DriverInterface
      *
      * @throws CommandNotAvailableException in case of the command is not
      *         supported
+     * @throws HandleDestroyedException in case of the object of the handle is
+     *         destroyed
      */
     public function getProcedure(string $command, ?Handle $handle = null): callable;
 }

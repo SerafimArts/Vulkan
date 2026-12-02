@@ -44,6 +44,10 @@ final readonly class SpecificationTags
             return ['Legacy functionality.'];
         }
 
+        if (\str_starts_with($deprecation->supersededBy, 'vk')) {
+            return ['Legacy functionality, superseded by {@see self::' . $deprecation->supersededBy . '()}.'];
+        }
+
         return ['Legacy functionality, superseded by `' . $deprecation->supersededBy . '`.'];
     }
 
@@ -74,8 +78,8 @@ final readonly class SpecificationTags
             $lines[] = '@since ' . $since;
         }
 
-        if ($deprecation !== null && $isCommand) {
-            $lines[] = '@deprecated ' . $this->createReason($deprecation);
+        if ($deprecation !== null && $isCommand && !$deprecation->isLegacy) {
+            $lines[] = '@deprecated ' . $deprecation->description;
         }
 
         return $lines;
@@ -92,23 +96,6 @@ final readonly class SpecificationTags
         }
 
         return 'Legacy functionality, superseded by `' . $deprecation->supersededBy . '`.';
-    }
-
-    private function createReason(Deprecation $deprecation): string
-    {
-        if (!$deprecation->isLegacy) {
-            return $deprecation->description;
-        }
-
-        if ($deprecation->supersededBy === null) {
-            return 'legacy functionality';
-        }
-
-        if (\str_starts_with($deprecation->supersededBy, 'vk')) {
-            return 'legacy functionality, use {@see self::' . $deprecation->supersededBy . '()} instead';
-        }
-
-        return 'legacy functionality, use `' . $deprecation->supersededBy . '` instead';
     }
 
     /**

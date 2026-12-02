@@ -53,7 +53,7 @@ final readonly class CreateHandlesBody implements Body
         $method->addComment('');
         $method->addComment('@return list<' . $class . '>');
 
-        [$prepare, $factory] = $this->handles->create($plan, $output, $class, $parent, '$element', $member->type);
+        [$prepare, $factory] = $this->handles->create($namespace, $plan, $output, $class, $parent, '$element', $member->type);
 
         return [
             ...$this->calls->createPreparationLines($namespace, $plan),

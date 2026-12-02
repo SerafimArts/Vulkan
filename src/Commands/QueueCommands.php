@@ -268,12 +268,11 @@ trait QueueCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkQueueSubmit2`.
+     * Legacy functionality, superseded by {@see self::vkQueueSubmit2()}.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkQueueSubmit.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#deprecation-sync2
      * @since 1.0
-     * @deprecated legacy functionality, use {@see self::vkQueueSubmit2()} instead
      *
      * @api
      *

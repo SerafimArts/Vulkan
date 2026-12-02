@@ -14,6 +14,7 @@ use Serafim\Vulkan\Enum\VkAccelerationStructureBuildTypeKHR;
 use Serafim\Vulkan\Enum\VkAccelerationStructureCompatibilityKHR;
 use Serafim\Vulkan\Enum\VkCommandPoolResetFlagBits;
 use Serafim\Vulkan\Enum\VkDataGraphPipelinePropertyARM;
+use Serafim\Vulkan\Enum\VkDescriptorPoolCreateFlagBits;
 use Serafim\Vulkan\Enum\VkExternalMemoryHandleTypeFlagBits;
 use Serafim\Vulkan\Enum\VkExternalMemoryHandleTypeFlagBitsNV;
 use Serafim\Vulkan\Enum\VkImageLayout;
@@ -466,12 +467,18 @@ trait DeviceCommands
 
         $this->assertSuccess('vkAllocateCommandBuffers', $procedure($device->pointer, \FFI::addr($nativeAllocateInfo), $nativeCommandBuffers));
 
+        $destroy = $this->vkGetInstanceProc('vkFreeCommandBuffers', $device);
+        $devicePointer = $device->pointer;
+        $commandPoolPointer = $allocateInfo->commandPool->pointer;
+
         $created = [];
         for ($index = 0; $index < $total; ++$index) {
             /** @var CData $element */
             $element = $nativeCommandBuffers[$index];
 
-            $created[] = new VkCommandBuffer($this, $element, $device, references: [$allocateInfo]);
+            $created[] = new VkCommandBuffer($this, $element, $allocateInfo->commandPool, function (Handle $handle) use ($destroy, $devicePointer, $commandPoolPointer): void {
+                $destroy($devicePointer, $commandPoolPointer, 1, \FFI::addr($handle->pointer));
+            }, [$allocateInfo]);
         }
 
         return $created;
@@ -483,7 +490,6 @@ trait DeviceCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkAllocateDescriptorSets.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-descriptor-sets
      * @since 1.0
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -504,12 +510,24 @@ trait DeviceCommands
 
         $this->assertSuccess('vkAllocateDescriptorSets', $procedure($device->pointer, \FFI::addr($nativeAllocateInfo), $nativeDescriptorSets));
 
+        $destroy = $this->vkGetInstanceProc('vkFreeDescriptorSets', $device);
+        $devicePointer = $device->pointer;
+        $descriptorPoolPointer = $allocateInfo->descriptorPool->pointer;
+
+        $release = null;
+
+        if ((($allocateInfo->descriptorPool->findReference(VkDescriptorPoolCreateInfo::class)->flags ?? 0) & VkDescriptorPoolCreateFlagBits::VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT) !== 0) {
+            $release = function (Handle $handle) use ($destroy, $devicePointer, $descriptorPoolPointer): void {
+                $destroy($devicePointer, $descriptorPoolPointer, 1, \FFI::addr($handle->pointer));
+            };
+        }
+
         $created = [];
         for ($index = 0; $index < $total; ++$index) {
             /** @var CData $element */
             $element = $nativeDescriptorSets[$index];
 
-            $created[] = new VkDescriptorSet($this, $element, $device, references: [$allocateInfo]);
+            $created[] = new VkDescriptorSet($this, $element, $allocateInfo->descriptorPool, $release, [$allocateInfo]);
         }
 
         return $created;
@@ -812,12 +830,11 @@ trait DeviceCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdBuildAccelerationStructuresKHR`.
+     * Legacy functionality, superseded by {@see self::vkCmdBuildAccelerationStructuresKHR()}.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkBuildAccelerationStructuresKHR.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-host-builds
      * @since VK_KHR_acceleration_structure
-     * @deprecated legacy functionality, use {@see self::vkCmdBuildAccelerationStructuresKHR()} instead
      *
      * @api
      *
@@ -856,12 +873,11 @@ trait DeviceCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdBuildMicromapsEXT`.
+     * Legacy functionality, superseded by {@see self::vkCmdBuildMicromapsEXT()}.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkBuildMicromapsEXT.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-host-builds
      * @since VK_EXT_opacity_micromap
-     * @deprecated legacy functionality, use {@see self::vkCmdBuildMicromapsEXT()} instead
      *
      * @api
      *
@@ -957,12 +973,11 @@ trait DeviceCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdCopyAccelerationStructureKHR`.
+     * Legacy functionality, superseded by {@see self::vkCmdCopyAccelerationStructureKHR()}.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCopyAccelerationStructureKHR.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-host-builds
      * @since VK_KHR_acceleration_structure
-     * @deprecated legacy functionality, use {@see self::vkCmdCopyAccelerationStructureKHR()} instead
      *
      * @api
      *
@@ -989,12 +1004,11 @@ trait DeviceCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdCopyAccelerationStructureToMemoryKHR`.
+     * Legacy functionality, superseded by {@see self::vkCmdCopyAccelerationStructureToMemoryKHR()}.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCopyAccelerationStructureToMemoryKHR.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-host-builds
      * @since VK_KHR_acceleration_structure
-     * @deprecated legacy functionality, use {@see self::vkCmdCopyAccelerationStructureToMemoryKHR()} instead
      *
      * @api
      *
@@ -1097,12 +1111,11 @@ trait DeviceCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdCopyMemoryToAccelerationStructureKHR`.
+     * Legacy functionality, superseded by {@see self::vkCmdCopyMemoryToAccelerationStructureKHR()}.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCopyMemoryToAccelerationStructureKHR.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-host-builds
      * @since VK_KHR_acceleration_structure
-     * @deprecated legacy functionality, use {@see self::vkCmdCopyMemoryToAccelerationStructureKHR()} instead
      *
      * @api
      *
@@ -1167,12 +1180,11 @@ trait DeviceCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdCopyMemoryToMicromapEXT`.
+     * Legacy functionality, superseded by {@see self::vkCmdCopyMemoryToMicromapEXT()}.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCopyMemoryToMicromapEXT.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-host-builds
      * @since VK_EXT_opacity_micromap
-     * @deprecated legacy functionality, use {@see self::vkCmdCopyMemoryToMicromapEXT()} instead
      *
      * @api
      *
@@ -1199,12 +1211,11 @@ trait DeviceCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdCopyMicromapEXT`.
+     * Legacy functionality, superseded by {@see self::vkCmdCopyMicromapEXT()}.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCopyMicromapEXT.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-host-builds
      * @since VK_EXT_opacity_micromap
-     * @deprecated legacy functionality, use {@see self::vkCmdCopyMicromapEXT()} instead
      *
      * @api
      *
@@ -1231,12 +1242,11 @@ trait DeviceCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdCopyMicromapToMemoryEXT`.
+     * Legacy functionality, superseded by {@see self::vkCmdCopyMicromapToMemoryEXT()}.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCopyMicromapToMemoryEXT.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-host-builds
      * @since VK_EXT_opacity_micromap
-     * @deprecated legacy functionality, use {@see self::vkCmdCopyMicromapToMemoryEXT()} instead
      *
      * @api
      *
@@ -1293,12 +1303,11 @@ trait DeviceCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCreateAccelerationStructure2KHR`.
+     * Legacy functionality, superseded by {@see self::vkCreateAccelerationStructure2KHR()}.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCreateAccelerationStructureKHR.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-buffer-commands
      * @since VK_KHR_acceleration_structure
-     * @deprecated legacy functionality, use {@see self::vkCreateAccelerationStructure2KHR()} instead
      *
      * @api
      *
@@ -1391,7 +1400,6 @@ trait DeviceCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCreateBufferView.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-resource-objects
      * @since 1.0
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -1651,7 +1659,6 @@ trait DeviceCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCreateDescriptorPool.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-descriptor-sets
      * @since 1.0
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -1683,7 +1690,6 @@ trait DeviceCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCreateDescriptorSetLayout.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-descriptor-sets
      * @since 1.0
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -1847,7 +1853,6 @@ trait DeviceCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCreateFramebuffer.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-dynamicrendering
      * @since 1.0
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -2230,7 +2235,6 @@ trait DeviceCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCreatePipelineLayout.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-descriptor-sets
      * @since 1.0
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -2425,12 +2429,11 @@ trait DeviceCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCreateRenderPass2`.
+     * Legacy functionality, superseded by {@see self::vkCreateRenderPass2()}.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCreateRenderPass.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-renderpass2
      * @since 1.0
-     * @deprecated legacy functionality, use {@see self::vkCreateRenderPass2()} instead
      *
      * @api
      *
@@ -2461,7 +2464,6 @@ trait DeviceCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCreateRenderPass2.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-dynamicrendering
      * @since 1.2
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -2491,7 +2493,6 @@ trait DeviceCommands
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCreateRenderPass2KHR.html
      * @since VK_KHR_create_renderpass2
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -2509,7 +2510,6 @@ trait DeviceCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCreateSampler.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-resource-objects
      * @since 1.0
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -2738,6 +2738,15 @@ trait DeviceCommands
 
         $this->assertSuccess('vkCreateSharedSwapchainsKHR', $procedure($device->pointer, \count($createInfos), $nativeCreateInfos, null, $nativeSwapchains));
 
+        $retainedCreateInfos = [];
+
+        foreach ($createInfos as $structure) {
+            $copy = clone $structure;
+            $copy->oldSwapchain = null;
+
+            $retainedCreateInfos[] = $copy;
+        }
+
         $destroy = $this->vkGetInstanceProc('vkDestroySwapchainKHR', $device);
         $devicePointer = $device->pointer;
 
@@ -2748,7 +2757,7 @@ trait DeviceCommands
 
             $created[] = new VkSwapchainKHR($this, $element, $device, function (Handle $handle) use ($destroy, $devicePointer): void {
                 $destroy($devicePointer, $handle->pointer, null);
-            }, [$createInfos]);
+            }, [$retainedCreateInfos]);
         }
 
         return $created;
@@ -2778,12 +2787,15 @@ trait DeviceCommands
 
         $this->assertSuccess('vkCreateSwapchainKHR', $procedure($device->pointer, \FFI::addr($nativeCreateInfo), null, \FFI::addr($nativeSwapchain)));
 
+        $retainedCreateInfo = clone $createInfo;
+        $retainedCreateInfo->oldSwapchain = null;
+
         $destroy = $this->vkGetInstanceProc('vkDestroySwapchainKHR', $device);
         $devicePointer = $device->pointer;
 
         return new VkSwapchainKHR($this, $nativeSwapchain, $device, function (Handle $handle) use ($destroy, $devicePointer): void {
             $destroy($devicePointer, $handle->pointer, null);
-        }, [$createInfo]);
+        }, [$retainedCreateInfo]);
     }
 
     /**
@@ -3003,6 +3015,10 @@ trait DeviceCommands
         VkDevice $device,
         ?VkAccelerationStructureKHR $accelerationStructure = null,
     ): void {
+        if ($accelerationStructure?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyAccelerationStructureKHR', $device);
 
         $accelerationStructure?->markDestroyed();
@@ -3024,6 +3040,10 @@ trait DeviceCommands
         VkDevice $device,
         ?VkAccelerationStructureNV $accelerationStructure = null,
     ): void {
+        if ($accelerationStructure?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyAccelerationStructureNV', $device);
 
         $accelerationStructure?->markDestroyed();
@@ -3041,6 +3061,10 @@ trait DeviceCommands
      */
     public function vkDestroyBuffer(VkDevice $device, ?VkBuffer $buffer = null): void
     {
+        if ($buffer?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyBuffer', $device);
 
         $buffer?->markDestroyed();
@@ -3054,7 +3078,6 @@ trait DeviceCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkDestroyBufferView.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-resource-objects
      * @since 1.0
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -3062,6 +3085,10 @@ trait DeviceCommands
      */
     public function vkDestroyBufferView(VkDevice $device, ?VkBufferView $bufferView = null): void
     {
+        if ($bufferView?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyBufferView', $device);
 
         $bufferView?->markDestroyed();
@@ -3079,6 +3106,10 @@ trait DeviceCommands
      */
     public function vkDestroyCommandPool(VkDevice $device, ?VkCommandPool $commandPool = null): void
     {
+        if ($commandPool?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyCommandPool', $device);
 
         $commandPool?->markDestroyed();
@@ -3096,6 +3127,10 @@ trait DeviceCommands
      */
     public function vkDestroyCuFunctionNVX(VkDevice $device, VkCuFunctionNVX $function): void
     {
+        if ($function->isDestroyed()) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyCuFunctionNVX', $device);
 
         $function->markDestroyed();
@@ -3113,6 +3148,10 @@ trait DeviceCommands
      */
     public function vkDestroyCuModuleNVX(VkDevice $device, VkCuModuleNVX $module): void
     {
+        if ($module->isDestroyed()) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyCuModuleNVX', $device);
 
         $module->markDestroyed();
@@ -3132,6 +3171,10 @@ trait DeviceCommands
         VkDevice $device,
         VkDataGraphPipelineSessionARM $session,
     ): void {
+        if ($session->isDestroyed()) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyDataGraphPipelineSessionARM', $device);
 
         $session->markDestroyed();
@@ -3149,6 +3192,10 @@ trait DeviceCommands
      */
     public function vkDestroyDeferredOperationKHR(VkDevice $device, ?VkDeferredOperationKHR $operation = null): void
     {
+        if ($operation?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyDeferredOperationKHR', $device);
 
         $operation?->markDestroyed();
@@ -3162,7 +3209,6 @@ trait DeviceCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkDestroyDescriptorPool.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-descriptor-sets
      * @since 1.0
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -3170,6 +3216,10 @@ trait DeviceCommands
      */
     public function vkDestroyDescriptorPool(VkDevice $device, ?VkDescriptorPool $descriptorPool = null): void
     {
+        if ($descriptorPool?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyDescriptorPool', $device);
 
         $descriptorPool?->markDestroyed();
@@ -3183,7 +3233,6 @@ trait DeviceCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkDestroyDescriptorSetLayout.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-descriptor-sets
      * @since 1.0
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -3193,6 +3242,10 @@ trait DeviceCommands
         VkDevice $device,
         ?VkDescriptorSetLayout $descriptorSetLayout = null,
     ): void {
+        if ($descriptorSetLayout?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyDescriptorSetLayout', $device);
 
         $descriptorSetLayout?->markDestroyed();
@@ -3212,6 +3265,10 @@ trait DeviceCommands
         VkDevice $device,
         ?VkDescriptorUpdateTemplate $descriptorUpdateTemplate = null,
     ): void {
+        if ($descriptorUpdateTemplate?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyDescriptorUpdateTemplate', $device);
 
         $descriptorUpdateTemplate?->markDestroyed();
@@ -3246,6 +3303,10 @@ trait DeviceCommands
      */
     public function vkDestroyDevice(?VkDevice $device = null): void
     {
+        if ($device?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyDevice', $device);
 
         $device?->markDestroyed();
@@ -3263,6 +3324,10 @@ trait DeviceCommands
      */
     public function vkDestroyEvent(VkDevice $device, ?VkEvent $event = null): void
     {
+        if ($event?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyEvent', $device);
 
         $event?->markDestroyed();
@@ -3280,6 +3345,10 @@ trait DeviceCommands
      */
     public function vkDestroyExternalComputeQueueNV(VkDevice $device, VkExternalComputeQueueNV $externalQueue): void
     {
+        if ($externalQueue->isDestroyed()) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyExternalComputeQueueNV', $device);
 
         $externalQueue->markDestroyed();
@@ -3297,6 +3366,10 @@ trait DeviceCommands
      */
     public function vkDestroyFence(VkDevice $device, ?VkFence $fence = null): void
     {
+        if ($fence?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyFence', $device);
 
         $fence?->markDestroyed();
@@ -3310,7 +3383,6 @@ trait DeviceCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkDestroyFramebuffer.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-dynamicrendering
      * @since 1.0
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -3318,6 +3390,10 @@ trait DeviceCommands
      */
     public function vkDestroyFramebuffer(VkDevice $device, ?VkFramebuffer $framebuffer = null): void
     {
+        if ($framebuffer?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyFramebuffer', $device);
 
         $framebuffer?->markDestroyed();
@@ -3335,6 +3411,10 @@ trait DeviceCommands
      */
     public function vkDestroyGpaSessionAMD(VkDevice $device, ?VkGpaSessionAMD $gpaSession = null): void
     {
+        if ($gpaSession?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyGpaSessionAMD', $device);
 
         $gpaSession?->markDestroyed();
@@ -3352,6 +3432,10 @@ trait DeviceCommands
      */
     public function vkDestroyImage(VkDevice $device, ?VkImage $image = null): void
     {
+        if ($image?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyImage', $device);
 
         $image?->markDestroyed();
@@ -3369,6 +3453,10 @@ trait DeviceCommands
      */
     public function vkDestroyImageView(VkDevice $device, ?VkImageView $imageView = null): void
     {
+        if ($imageView?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyImageView', $device);
 
         $imageView?->markDestroyed();
@@ -3388,6 +3476,10 @@ trait DeviceCommands
         VkDevice $device,
         ?VkIndirectCommandsLayoutEXT $indirectCommandsLayout = null,
     ): void {
+        if ($indirectCommandsLayout?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyIndirectCommandsLayoutEXT', $device);
 
         $indirectCommandsLayout?->markDestroyed();
@@ -3407,6 +3499,10 @@ trait DeviceCommands
         VkDevice $device,
         ?VkIndirectCommandsLayoutNV $indirectCommandsLayout = null,
     ): void {
+        if ($indirectCommandsLayout?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyIndirectCommandsLayoutNV', $device);
 
         $indirectCommandsLayout?->markDestroyed();
@@ -3426,6 +3522,10 @@ trait DeviceCommands
         VkDevice $device,
         ?VkIndirectExecutionSetEXT $indirectExecutionSet = null,
     ): void {
+        if ($indirectExecutionSet?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyIndirectExecutionSetEXT', $device);
 
         $indirectExecutionSet?->markDestroyed();
@@ -3443,6 +3543,10 @@ trait DeviceCommands
      */
     public function vkDestroyMicromapEXT(VkDevice $device, ?VkMicromapEXT $micromap = null): void
     {
+        if ($micromap?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyMicromapEXT', $device);
 
         $micromap?->markDestroyed();
@@ -3460,6 +3564,10 @@ trait DeviceCommands
      */
     public function vkDestroyOpticalFlowSessionNV(VkDevice $device, VkOpticalFlowSessionNV $session): void
     {
+        if ($session->isDestroyed()) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyOpticalFlowSessionNV', $device);
 
         $session->markDestroyed();
@@ -3477,6 +3585,10 @@ trait DeviceCommands
      */
     public function vkDestroyPipeline(VkDevice $device, ?VkPipeline $pipeline = null): void
     {
+        if ($pipeline?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyPipeline', $device);
 
         $pipeline?->markDestroyed();
@@ -3494,6 +3606,10 @@ trait DeviceCommands
      */
     public function vkDestroyPipelineBinaryKHR(VkDevice $device, ?VkPipelineBinaryKHR $pipelineBinary = null): void
     {
+        if ($pipelineBinary?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyPipelineBinaryKHR', $device);
 
         $pipelineBinary?->markDestroyed();
@@ -3511,6 +3627,10 @@ trait DeviceCommands
      */
     public function vkDestroyPipelineCache(VkDevice $device, ?VkPipelineCache $pipelineCache = null): void
     {
+        if ($pipelineCache?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyPipelineCache', $device);
 
         $pipelineCache?->markDestroyed();
@@ -3524,7 +3644,6 @@ trait DeviceCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkDestroyPipelineLayout.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-descriptor-sets
      * @since 1.0
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -3532,6 +3651,10 @@ trait DeviceCommands
      */
     public function vkDestroyPipelineLayout(VkDevice $device, ?VkPipelineLayout $pipelineLayout = null): void
     {
+        if ($pipelineLayout?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyPipelineLayout', $device);
 
         $pipelineLayout?->markDestroyed();
@@ -3549,6 +3672,10 @@ trait DeviceCommands
      */
     public function vkDestroyPrivateDataSlot(VkDevice $device, ?VkPrivateDataSlot $privateDataSlot = null): void
     {
+        if ($privateDataSlot?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyPrivateDataSlot', $device);
 
         $privateDataSlot?->markDestroyed();
@@ -3581,6 +3708,10 @@ trait DeviceCommands
      */
     public function vkDestroyQueryPool(VkDevice $device, ?VkQueryPool $queryPool = null): void
     {
+        if ($queryPool?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyQueryPool', $device);
 
         $queryPool?->markDestroyed();
@@ -3594,7 +3725,6 @@ trait DeviceCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkDestroyRenderPass.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-dynamicrendering
      * @since 1.0
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -3602,6 +3732,10 @@ trait DeviceCommands
      */
     public function vkDestroyRenderPass(VkDevice $device, ?VkRenderPass $renderPass = null): void
     {
+        if ($renderPass?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyRenderPass', $device);
 
         $renderPass?->markDestroyed();
@@ -3615,7 +3749,6 @@ trait DeviceCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkDestroySampler.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-resource-objects
      * @since 1.0
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -3623,6 +3756,10 @@ trait DeviceCommands
      */
     public function vkDestroySampler(VkDevice $device, ?VkSampler $sampler = null): void
     {
+        if ($sampler?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroySampler', $device);
 
         $sampler?->markDestroyed();
@@ -3642,6 +3779,10 @@ trait DeviceCommands
         VkDevice $device,
         ?VkSamplerYcbcrConversion $ycbcrConversion = null,
     ): void {
+        if ($ycbcrConversion?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroySamplerYcbcrConversion', $device);
 
         $ycbcrConversion?->markDestroyed();
@@ -3676,6 +3817,10 @@ trait DeviceCommands
      */
     public function vkDestroySemaphore(VkDevice $device, ?VkSemaphore $semaphore = null): void
     {
+        if ($semaphore?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroySemaphore', $device);
 
         $semaphore?->markDestroyed();
@@ -3693,6 +3838,10 @@ trait DeviceCommands
      */
     public function vkDestroyShaderEXT(VkDevice $device, ?VkShaderEXT $shader = null): void
     {
+        if ($shader?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyShaderEXT', $device);
 
         $shader?->markDestroyed();
@@ -3712,6 +3861,10 @@ trait DeviceCommands
         VkDevice $device,
         ?VkShaderInstrumentationARM $instrumentation = null,
     ): void {
+        if ($instrumentation?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyShaderInstrumentationARM', $device);
 
         $instrumentation?->markDestroyed();
@@ -3729,6 +3882,10 @@ trait DeviceCommands
      */
     public function vkDestroyShaderModule(VkDevice $device, ?VkShaderModule $shaderModule = null): void
     {
+        if ($shaderModule?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyShaderModule', $device);
 
         $shaderModule?->markDestroyed();
@@ -3746,6 +3903,10 @@ trait DeviceCommands
      */
     public function vkDestroySwapchainKHR(VkDevice $device, ?VkSwapchainKHR $swapchain = null): void
     {
+        if ($swapchain?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroySwapchainKHR', $device);
 
         $swapchain?->markDestroyed();
@@ -3763,6 +3924,10 @@ trait DeviceCommands
      */
     public function vkDestroyTensorARM(VkDevice $device, ?VkTensorARM $tensor = null): void
     {
+        if ($tensor?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyTensorARM', $device);
 
         $tensor?->markDestroyed();
@@ -3780,6 +3945,10 @@ trait DeviceCommands
      */
     public function vkDestroyTensorViewARM(VkDevice $device, ?VkTensorViewARM $tensorView = null): void
     {
+        if ($tensorView?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyTensorViewARM', $device);
 
         $tensorView?->markDestroyed();
@@ -3797,6 +3966,10 @@ trait DeviceCommands
      */
     public function vkDestroyValidationCacheEXT(VkDevice $device, ?VkValidationCacheEXT $validationCache = null): void
     {
+        if ($validationCache?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyValidationCacheEXT', $device);
 
         $validationCache?->markDestroyed();
@@ -3814,6 +3987,10 @@ trait DeviceCommands
      */
     public function vkDestroyVideoSessionKHR(VkDevice $device, ?VkVideoSessionKHR $videoSession = null): void
     {
+        if ($videoSession?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyVideoSessionKHR', $device);
 
         $videoSession?->markDestroyed();
@@ -3833,6 +4010,10 @@ trait DeviceCommands
         VkDevice $device,
         ?VkVideoSessionParametersKHR $videoSessionParameters = null,
     ): void {
+        if ($videoSessionParameters?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkDestroyVideoSessionParametersKHR', $device);
 
         $videoSessionParameters?->markDestroyed();
@@ -3942,9 +4123,18 @@ trait DeviceCommands
      */
     public function vkFreeCommandBuffers(VkDevice $device, VkCommandPool $commandPool, array $commandBuffers): void
     {
+        $commandBuffers = \array_values(\array_filter(
+            $commandBuffers,
+            static fn(Handle $handle): bool => !$handle->isDestroyed(),
+        ));
+
         $nativeCommandBuffers = null;
         if ($commandBuffers !== []) {
             $nativeCommandBuffers = $this->memory->toHandleArray('VkCommandBuffer', $commandBuffers);
+        }
+
+        if ($commandBuffers === []) {
+            return;
         }
 
         $procedure = $this->vkGetInstanceProc('vkFreeCommandBuffers', $device);
@@ -3962,7 +4152,6 @@ trait DeviceCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkFreeDescriptorSets.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-descriptor-sets
      * @since 1.0
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -3976,9 +4165,18 @@ trait DeviceCommands
         VkDescriptorPool $descriptorPool,
         array $descriptorSets,
     ): void {
+        $descriptorSets = \array_values(\array_filter(
+            $descriptorSets,
+            static fn(Handle $handle): bool => !$handle->isDestroyed(),
+        ));
+
         $nativeDescriptorSets = null;
         if ($descriptorSets !== []) {
             $nativeDescriptorSets = $this->memory->toHandleArray('VkDescriptorSet', $descriptorSets);
+        }
+
+        if ($descriptorSets === []) {
+            return;
         }
 
         $procedure = $this->vkGetInstanceProc('vkFreeDescriptorSets', $device);
@@ -4000,6 +4198,10 @@ trait DeviceCommands
      */
     public function vkFreeMemory(VkDevice $device, ?VkDeviceMemory $memory = null): void
     {
+        if ($memory?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkFreeMemory', $device);
 
         $memory?->markDestroyed();
@@ -4130,7 +4332,6 @@ trait DeviceCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetAccelerationStructureOpaqueCaptureDescriptorDataEXT.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-descriptor-sets
      * @since VK_EXT_descriptor_buffer
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -4316,7 +4517,6 @@ trait DeviceCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetBufferOpaqueCaptureDescriptorDataEXT.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-descriptor-sets
      * @since VK_EXT_descriptor_buffer
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -4621,7 +4821,6 @@ trait DeviceCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetDescriptorEXT.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-descriptor-sets
      * @since VK_EXT_descriptor_buffer
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -4661,7 +4860,7 @@ trait DeviceCommands
 
         $procedure($device->pointer, $descriptorSet->pointer, \FFI::addr($nativeData));
 
-        return $nativeData;
+        return $this->memory->toPointer($nativeData);
     }
 
     /**
@@ -4670,7 +4869,6 @@ trait DeviceCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetDescriptorSetLayoutBindingOffsetEXT.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-descriptor-sets
      * @since VK_EXT_descriptor_buffer
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -4725,7 +4923,6 @@ trait DeviceCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetDescriptorSetLayoutSizeEXT.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-descriptor-sets
      * @since VK_EXT_descriptor_buffer
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -5448,7 +5645,7 @@ trait DeviceCommands
 
         $procedure($device->pointer, \FFI::addr($nativeQueueInfo), \FFI::addr($nativeQueue));
 
-        return new VkQueue($this, $nativeQueue, $device, references: [$queueInfo]);
+        return new VkQueue($this, $nativeQueue, $device, null, [$queueInfo]);
     }
 
     /**
@@ -5969,7 +6166,6 @@ trait DeviceCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetImageOpaqueCaptureDescriptorDataEXT.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-descriptor-sets
      * @since VK_EXT_descriptor_buffer
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -6236,7 +6432,6 @@ trait DeviceCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetImageViewOpaqueCaptureDescriptorDataEXT.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-descriptor-sets
      * @since VK_EXT_descriptor_buffer
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -6400,7 +6595,7 @@ trait DeviceCommands
 
         $this->assertSuccess('vkGetMemoryMetalHandleEXT', $procedure($device->pointer, \FFI::addr($nativeGetMetalHandleInfo), \FFI::addr($nativeHandle)));
 
-        return $nativeHandle;
+        return $this->memory->toPointer($nativeHandle);
     }
 
     /**
@@ -7157,7 +7352,6 @@ trait DeviceCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetRenderAreaGranularity.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-dynamicrendering
      * @since 1.0
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -7220,7 +7414,6 @@ trait DeviceCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetSamplerOpaqueCaptureDescriptorDataEXT.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-descriptor-sets
      * @since VK_EXT_descriptor_buffer
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -8003,7 +8196,7 @@ trait DeviceCommands
 
         $this->assertSuccess('vkMapMemory', $procedure($device->pointer, $memory->pointer, $offset, $size, $flags, \FFI::addr($nativeData)));
 
-        return $nativeData;
+        return $this->memory->toPointer($nativeData);
     }
 
     /**
@@ -8026,7 +8219,7 @@ trait DeviceCommands
 
         $this->assertSuccess('vkMapMemory2', $procedure($device->pointer, \FFI::addr($nativeMemoryMapInfo), \FFI::addr($nativeData)));
 
-        return $nativeData;
+        return $this->memory->toPointer($nativeData);
     }
 
     /**
@@ -8233,6 +8426,10 @@ trait DeviceCommands
         VkDevice $device,
         ?VkPerformanceConfigurationINTEL $configuration = null,
     ): void {
+        if ($configuration?->isDestroyed() === true) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkReleasePerformanceConfigurationINTEL', $device);
 
         $configuration?->markDestroyed();
@@ -8315,7 +8512,6 @@ trait DeviceCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkResetDescriptorPool.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-descriptor-sets
      * @since 1.0
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -8327,6 +8523,8 @@ trait DeviceCommands
     public function vkResetDescriptorPool(VkDevice $device, VkDescriptorPool $descriptorPool, int $flags = 0): void
     {
         $procedure = $this->vkGetInstanceProc('vkResetDescriptorPool', $device);
+
+        $descriptorPool->markChildrenDestroyed();
 
         $this->assertSuccess('vkResetDescriptorPool', $procedure($device->pointer, $descriptorPool->pointer, $flags));
     }
@@ -8970,7 +9168,6 @@ trait DeviceCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkUpdateDescriptorSets.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-descriptor-sets
      * @since 1.0
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -9211,12 +9408,11 @@ trait DeviceCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdWriteAccelerationStructuresPropertiesKHR`.
+     * Legacy functionality, superseded by {@see self::vkCmdWriteAccelerationStructuresPropertiesKHR()}.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkWriteAccelerationStructuresPropertiesKHR.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-host-builds
      * @since VK_KHR_acceleration_structure
-     * @deprecated legacy functionality, use {@see self::vkCmdWriteAccelerationStructuresPropertiesKHR()} instead
      *
      * @api
      *
@@ -9249,12 +9445,11 @@ trait DeviceCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkCmdWriteMicromapsPropertiesEXT`.
+     * Legacy functionality, superseded by {@see self::vkCmdWriteMicromapsPropertiesEXT()}.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkWriteMicromapsPropertiesEXT.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-host-builds
      * @since VK_EXT_opacity_micromap
-     * @deprecated legacy functionality, use {@see self::vkCmdWriteMicromapsPropertiesEXT()} instead
      *
      * @api
      *

@@ -213,10 +213,13 @@ trait PhysicalDeviceCommands
         $this->assertSuccess('vkCreateDevice', $procedure($physicalDevice->pointer, \FFI::addr($nativeCreateInfo), null, \FFI::addr($nativeDevice)));
 
         $destroy = $this->vkGetInstanceProc('vkDestroyDevice', $physicalDevice);
+        $settle = $this->vkGetInstanceProc('vkDeviceWaitIdle', $physicalDevice);
 
         return new VkDevice($this, $nativeDevice, $physicalDevice, function (Handle $handle) use ($destroy): void {
             $destroy($handle->pointer, null);
-        }, [$createInfo]);
+        }, [$createInfo], function (Handle $handle) use ($settle): void {
+            $settle($handle->pointer);
+        });
     }
 
     /**
@@ -242,7 +245,7 @@ trait PhysicalDeviceCommands
 
         $this->assertSuccess('vkCreateDisplayModeKHR', $procedure($physicalDevice->pointer, $display->pointer, \FFI::addr($nativeCreateInfo), null, \FFI::addr($nativeMode)));
 
-        return new VkDisplayModeKHR($this, $nativeMode, $physicalDevice, references: [$createInfo]);
+        return new VkDisplayModeKHR($this, $nativeMode, $physicalDevice, null, [$createInfo]);
     }
 
     /**
@@ -287,7 +290,6 @@ trait PhysicalDeviceCommands
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkEnumerateDeviceLayerProperties.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-devicelayers
      * @since 1.0
-     * @deprecated legacy functionality
      *
      * @api
      *
@@ -1135,12 +1137,11 @@ trait PhysicalDeviceCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkGetPhysicalDeviceFeatures2`.
+     * Legacy functionality, superseded by {@see self::vkGetPhysicalDeviceFeatures2()}.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetPhysicalDeviceFeatures.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-gpdp2
      * @since 1.0
-     * @deprecated legacy functionality, use {@see self::vkGetPhysicalDeviceFeatures2()} instead
      *
      * @api
      *
@@ -1208,12 +1209,11 @@ trait PhysicalDeviceCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkGetPhysicalDeviceFormatProperties2`.
+     * Legacy functionality, superseded by {@see self::vkGetPhysicalDeviceFormatProperties2()}.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetPhysicalDeviceFormatProperties.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-gpdp2
      * @since 1.0
-     * @deprecated legacy functionality, use {@see self::vkGetPhysicalDeviceFormatProperties2()} instead
      *
      * @api
      *
@@ -1317,12 +1317,11 @@ trait PhysicalDeviceCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkGetPhysicalDeviceImageFormatProperties2`.
+     * Legacy functionality, superseded by {@see self::vkGetPhysicalDeviceImageFormatProperties2()}.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetPhysicalDeviceImageFormatProperties.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-gpdp2
      * @since 1.0
-     * @deprecated legacy functionality, use {@see self::vkGetPhysicalDeviceImageFormatProperties2()} instead
      *
      * @api
      *
@@ -1419,12 +1418,11 @@ trait PhysicalDeviceCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkGetPhysicalDeviceMemoryProperties2`.
+     * Legacy functionality, superseded by {@see self::vkGetPhysicalDeviceMemoryProperties2()}.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetPhysicalDeviceMemoryProperties.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-gpdp2
      * @since 1.0
-     * @deprecated legacy functionality, use {@see self::vkGetPhysicalDeviceMemoryProperties2()} instead
      *
      * @api
      *
@@ -1583,12 +1581,11 @@ trait PhysicalDeviceCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkGetPhysicalDeviceProperties2`.
+     * Legacy functionality, superseded by {@see self::vkGetPhysicalDeviceProperties2()}.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetPhysicalDeviceProperties.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-gpdp2
      * @since 1.0
-     * @deprecated legacy functionality, use {@see self::vkGetPhysicalDeviceProperties2()} instead
      *
      * @api
      *
@@ -1813,12 +1810,11 @@ trait PhysicalDeviceCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkGetPhysicalDeviceQueueFamilyProperties2`.
+     * Legacy functionality, superseded by {@see self::vkGetPhysicalDeviceQueueFamilyProperties2()}.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetPhysicalDeviceQueueFamilyProperties.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-gpdp2
      * @since 1.0
-     * @deprecated legacy functionality, use {@see self::vkGetPhysicalDeviceQueueFamilyProperties2()} instead
      *
      * @api
      *
@@ -1912,12 +1908,11 @@ trait PhysicalDeviceCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkGetPhysicalDeviceSparseImageFormatProperties2`.
+     * Legacy functionality, superseded by {@see self::vkGetPhysicalDeviceSparseImageFormatProperties2()}.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetPhysicalDeviceSparseImageFormatProperties.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-gpdp2
      * @since 1.0
-     * @deprecated legacy functionality, use {@see self::vkGetPhysicalDeviceSparseImageFormatProperties2()} instead
      *
      * @api
      *
@@ -2099,12 +2094,11 @@ trait PhysicalDeviceCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkGetPhysicalDeviceSurfaceCapabilities2KHR`.
+     * Legacy functionality, superseded by {@see self::vkGetPhysicalDeviceSurfaceCapabilities2KHR()}.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetPhysicalDeviceSurfaceCapabilitiesKHR.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-gpdsc2
      * @since VK_KHR_surface
-     * @deprecated legacy functionality, use {@see self::vkGetPhysicalDeviceSurfaceCapabilities2KHR()} instead
      *
      * @api
      *
@@ -2181,12 +2175,11 @@ trait PhysicalDeviceCommands
     }
 
     /**
-     * Legacy functionality, superseded by `vkGetPhysicalDeviceSurfaceFormats2KHR`.
+     * Legacy functionality, superseded by {@see self::vkGetPhysicalDeviceSurfaceFormats2KHR()}.
      *
      * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetPhysicalDeviceSurfaceFormatsKHR.html
      * @see https://registry.khronos.org/vulkan/specs/latest/appendices/legacy.html#legacy-gpdsc2
      * @since VK_KHR_surface
-     * @deprecated legacy functionality, use {@see self::vkGetPhysicalDeviceSurfaceFormats2KHR()} instead
      *
      * @api
      *
@@ -2667,6 +2660,10 @@ trait PhysicalDeviceCommands
      */
     public function vkReleaseDisplayEXT(VkPhysicalDevice $physicalDevice, VkDisplayKHR $display): void
     {
+        if ($display->isDestroyed()) {
+            return;
+        }
+
         $procedure = $this->vkGetInstanceProc('vkReleaseDisplayEXT', $physicalDevice);
 
         $display->markDestroyed();

@@ -102,8 +102,8 @@ echo $vulkan13->maxSubgroupSize . "\n";
 
 ### Logical device and queue
 
-Opens a logical device on a GPU and gets its queue. The device is destroyed
-with its PHP handle, see [lifetime of the objects](#lifetime-of-the-objects).
+Opens a logical device on a GPU and gets its queue. An object is destroyed
+with its PHP handle, children first, the `vkDestroy*` commands are optional.
 
 ```php
 use Serafim\Vulkan\Struct\VkDeviceCreateInfo;
@@ -143,43 +143,13 @@ $logical = $vk->vkCreateDevice($device, new VkDeviceCreateInfo(
 ));
 ```
 
-### Lifetime of the objects
+### Extensions
 
-An object is destroyed when its PHP handle is, the objects created from it
-first. A handle keeps its parent alive (a buffer keeps the device) and what the
-native object refers to (the memory bound to a buffer). The `vkDestroy*` and
-`vkFree*` commands are optional: a call destroys the object right away, its
-children first, and the handle does not destroy it again. Using a handle after
-that is an error of the application, as in C.
+Extensions are enabled by name, the names are the `VK_*_EXTENSION_NAME`
+constants. A command that is not enabled or not supported throws
+`CommandNotAvailableException`.
 
 ```php
-use Serafim\Vulkan\Enum\VkBufferUsageFlagBits;
-use Serafim\Vulkan\Struct\VkBufferCreateInfo;
-
-$buffer = $vk->vkCreateBuffer($logical, new VkBufferCreateInfo(
-    size: 1024,
-    usage: VkBufferUsageFlagBits::VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
-));
-
-unset($buffer);                             // destroyed with the handle
-// $vk->vkDestroyBuffer($logical, $buffer); // or right away
-```
-
-### Extensions and unavailable commands
-
-Extensions are enabled by name in `enabledExtensionNames` of
-`VkInstanceCreateInfo` and `VkDeviceCreateInfo`, the names are the
-`VK_*_EXTENSION_NAME` constants. A command of an extension that is not enabled,
-or that the physical device does not support, throws
-`CommandNotAvailableException` and nothing is called. A command promoted from
-an extension has the methods of both names (`vkCmdBeginRendering()` and
-`vkCmdBeginRenderingKHR()`), the library calls the one the driver provides.
-
-```php
-use Serafim\Vulkan\Enum\VkTimeDomainKHR;
-use Serafim\Vulkan\Exception\CommandNotAvailableException;
-use Serafim\Vulkan\Struct\VkCalibratedTimestampInfoKHR;
-
 use const Serafim\Vulkan\VK_KHR_SWAPCHAIN_EXTENSION_NAME;
 
 $logical = $vk->vkCreateDevice($device, new VkDeviceCreateInfo(
@@ -189,16 +159,6 @@ $logical = $vk->vkCreateDevice($device, new VkDeviceCreateInfo(
     )],
     enabledExtensionNames: [VK_KHR_SWAPCHAIN_EXTENSION_NAME],
 ));
-
-try {
-    $vk->vkGetCalibratedTimestampsKHR($logical, [
-        new VkCalibratedTimestampInfoKHR(
-            timeDomain: VkTimeDomainKHR::VK_TIME_DOMAIN_DEVICE_KHR,
-        ),
-    ]);
-} catch (CommandNotAvailableException $e) {
-    echo "Not enabled or not supported\n";
-}
 ```
 
 ### Errors
@@ -223,17 +183,9 @@ try {
 
 ### Limitations
 
-- A value the driver returns and the bundled registry does not know (a new
-  `VkPresentModeKHR` or `VkDriverId`) throws `UnknownEnumValueException`.
-  Update the package to the release built for the newer registry.
-- PHP does not allow an exception to leave a callback called by native code
-  (`pfnUserCallback` of the debug messenger), it is a fatal error. Catch the
-  exceptions inside the closure.
 - `VkAllocationCallbacks` are not supported, every command passes `NULL`.
-- `ext-ffi` has to be enabled for the SAPI with `ffi.enable=1`, the default
-  `preload` value allows FFI in CLI only.
-- Out of scope: the Android, iOS, OHOS, Fuchsia, QNX, DirectFB, GGP, Nintendo,
-  UBM and NvSci platforms, Vulkan SC, the beta (provisional) extensions and
-  the codec structures of video (`StdVideo*`).
+- An exception must not leave a callback called by Vulkan (`pfnUserCallback`).
+- Out of scope: the mobile and console platforms, Vulkan SC, the beta
+  extensions and the codec structures of video (`StdVideo*`).
 
 More [in `./examples/*.php`](examples/)

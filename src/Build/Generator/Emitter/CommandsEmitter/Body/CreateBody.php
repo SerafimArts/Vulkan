@@ -49,7 +49,7 @@ final readonly class CreateBody implements Body
         $lines[] = '';
         $namespace->addUse(Handle::class);
 
-        [$prepare, $factory] = $this->handles->create($plan, $output, $class, $parent, '$' . $native);
+        [$prepare, $factory] = $this->handles->create($namespace, $plan, $output, $class, $parent, '$' . $native);
 
         return [...$lines, ...$prepare, 'return ' . $factory . ';'];
     }

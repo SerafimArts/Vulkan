@@ -10,11 +10,13 @@ use Nette\PhpGenerator\PhpNamespace;
 use Serafim\Vulkan\Build\Generator\Analysis\CommandPlan;
 use Serafim\Vulkan\Build\Generator\Analysis\ParameterRole;
 use Serafim\Vulkan\Build\Generator\Analysis\TypeKind;
+use Serafim\Vulkan\Build\Generator\Emitter\Code;
 use Serafim\Vulkan\Build\Generator\Emitter\CommandsEmitter\Body;
 use Serafim\Vulkan\Build\Generator\Emitter\CommandsEmitter\Calls;
 use Serafim\Vulkan\Build\Generator\Quirks;
 use Serafim\Vulkan\Build\Generator\Registry\Registry;
 use Serafim\Vulkan\Enum\VkResult;
+use Serafim\Vulkan\Handle\Handle;
 
 /**
  * A command that returns nothing or the success code.
@@ -59,12 +61,15 @@ final readonly class ExecuteBody implements Body
 
         $method->setReturnType('void');
 
+        [$skip, $leave, $mark] = $this->createReleaseLines($namespace, $plan);
         $call = $this->calls->createCallLines($plan, $this->calls->createArguments($plan));
 
-        \array_splice($call, 2, 0, $this->createReleaseLines($plan));
+        \array_splice($call, 2, 0, [...$mark, ...$this->createResetLines($plan)]);
 
         return [
+            ...$skip,
             ...$this->calls->createPreparationLines($namespace, $plan),
+            ...$leave,
             ...$call,
             ...$this->createRetainLines($plan),
         ];
@@ -73,11 +78,14 @@ final readonly class ExecuteBody implements Body
     /**
      * The handles that the command releases are told about it: the objects
      * created from them are destroyed before the command is called and the
-     * handles do not destroy the native objects once more.
+     * handles do not destroy the native objects once more. The command is
+     * not called for the handles that are destroyed already. Returns the
+     * lines that leave them out before the arguments are prepared, the lines
+     * that leave the command after it and the lines that tell the handles.
      *
-     * @return list<string>
+     * @return array{list<string>, list<string>, list<string>}
      */
-    private function createReleaseLines(CommandPlan $plan): array
+    private function createReleaseLines(PhpNamespace $namespace, CommandPlan $plan): array
     {
         $released = $this->registry->findReleased($plan->command);
 
@@ -86,23 +94,53 @@ final readonly class ExecuteBody implements Body
                 continue;
             }
 
+            $name = '$' . $parameter->name;
+
             if ($parameter->role === ParameterRole::INPUT_ARRAY) {
+                $namespace->addUse(Handle::class);
+
                 return [
-                    'foreach ($' . $parameter->name . ' as $released) {',
-                    '    $released->markDestroyed();',
-                    '}',
-                    '',
+                    [
+                        ...Code::call($name . ' = \array_values(\array_filter', [
+                            $name . ',',
+                            'static fn(Handle $handle): bool => !$handle->isDestroyed(),',
+                        ], '));'),
+                        '',
+                    ],
+                    [...Code::block('if (' . $name . ' === []) {', ['return;']), ''],
+                    [...Code::block('foreach (' . $name . ' as $released) {', ['$released->markDestroyed();']), ''],
                 ];
             }
 
+            $condition = $name . '->isDestroyed()';
+            $mark = $name . '->markDestroyed();';
+
             if ($parameter->field->isOptional) {
-                return ['$' . $parameter->name . '?->markDestroyed();', ''];
+                $condition = $name . '?->isDestroyed() === true';
+                $mark = $name . '?->markDestroyed();';
             }
 
-            return ['$' . $parameter->name . '->markDestroyed();', ''];
+            return [[...Code::block('if (' . $condition . ') {', ['return;']), ''], [], [$mark, '']];
         }
 
-        return [];
+        return [[], [], []];
+    }
+
+    /**
+     * The handle whose children the command destroys is told about it: their
+     * handles do not destroy them once more.
+     *
+     * @return list<string>
+     */
+    private function createResetLines(CommandPlan $plan): array
+    {
+        $name = Quirks::findResetting($plan->command->name);
+
+        if ($name === null) {
+            return [];
+        }
+
+        return ['$' . $name . '->markChildrenDestroyed();', ''];
     }
 
     /**
